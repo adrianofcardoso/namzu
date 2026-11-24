@@ -1,0 +1,47 @@
+/** Conversas do tutor: regras puras (sem React, sem navegador). O armazenamento fica em infra/conversasRepo.ts. */
+
+export type Mensagem = { id: string; q: string; alvo: string | null; em: number };
+export type Conversa = { id: string; titulo: string | null; criada: number; atualizada: number; msgs: Mensagem[] };
+export type Grupo = { rotulo: string; itens: Conversa[] };
+
+export const TITULO_PADRAO = "Nova conversa";
+export const MAX_CONVERSAS = 50;
+
+export function titular(q: string): string {
+  const t = q.replace(/\s+/g, " ").trim();
+  if (!t) return TITULO_PADRAO;
+  return t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t;
+}
+
+/** Título mostrado: o que a pessoa escolheu, senão o da primeira pergunta, senão o padrão. */
+export const tituloDe = (c: Conversa): string => c.titulo?.trim() || (c.msgs[0] ? titular(c.msgs[0].q) : TITULO_PADRAO);
+
+export const ordenar = (cs: Conversa[]): Conversa[] => [...cs].sort((a, b) => b.atualizada - a.atualizada);
+
+/** Cria uma conversa vazia. Mantém no máximo MAX_CONVERSAS, descartando as mais antigas. */
+export function criar(cs: Conversa[], id: string, agora: number, titulo: string | null = null): Conversa[] {
+  const nova: Conversa = { id, titulo: titulo?.trim() || null, criada: agora, atualizada: agora, msgs: [] };
+  return ordenar([nova, ...cs]).slice(0, MAX_CONVERSAS);
+}
+
+export function adicionar(cs: Conversa[], id: string, m: Mensagem, agora: number): Conversa[] {
+  return ordenar(cs.map((c) => (c.id === id ? { ...c, atualizada: agora, msgs: [...c.msgs, m] } : c)));
+}
+
+export const excluir = (cs: Conversa[], id: string): Conversa[] => cs.filter((c) => c.id !== id);
+
+const inicioDoDia = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const DIA = 86_400_000;
+
+/** Agrupa por recência (dia local): Hoje, Ontem, Últimos 7 dias, Mais antigas. Grupos vazios não aparecem. */
+export function agrupar(cs: Conversa[], agora: number): Grupo[] {
+  const hoje = inicioDoDia(agora);
+  const faixas: { rotulo: string; ok: (t: number) => boolean }[] = [
+    { rotulo: "Hoje", ok: (t) => t >= hoje },
+    { rotulo: "Ontem", ok: (t) => t >= hoje - DIA && t < hoje },
+    { rotulo: "Últimos 7 dias", ok: (t) => t >= hoje - 7 * DIA && t < hoje - DIA },
+    { rotulo: "Mais antigas", ok: (t) => t < hoje - 7 * DIA },
+  ];
+  const ord = ordenar(cs);
+  return faixas.map((f) => ({ rotulo: f.rotulo, itens: ord.filter((c) => f.ok(c.atualizada)) })).filter((g) => g.itens.length > 0);
+}

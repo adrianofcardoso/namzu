@@ -10,6 +10,7 @@ import { extrairTags, ligarConceitos } from "../src/domain/notas";
 import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/application/registrarTentativa";
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
+import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
 
 let n = 0;
 const t = (nome: string, f: () => void | Promise<void>) => Promise.resolve(f()).then(() => { n++; }).catch((e) => { console.log("FALHOU:", nome, "\n ", e.message); process.exit(1); });
@@ -93,5 +94,26 @@ await t("casos de uso: tentativa, uso e feedback", async () => {
   assert.equal(await enviarFeedback({ inserir: async (_a, f) => { fb.push(f.mensagem); } }, "u", { categoria: "elogio", nota: 5, mensagem: "  Gostei muito  ", pagina: "Aulas" }), null);
   assert.deepEqual(fb, ["Gostei muito"]);
   assert.ok(await enviarFeedback({ inserir: async () => { throw new Error("não deveria"); } }, "u", { categoria: "elogio", nota: 9, mensagem: "oi oi oi", pagina: "" }));
+});
+await t("conversas: título, ordem por recência, exclusão e limite", () => {
+  const dia = 86_400_000, agora = new Date(2026, 10, 24, 15, 0).getTime();
+  assert.equal(titular("  quero   aprender\nmatrizes "), "quero aprender matrizes");
+  assert.equal(titular("x".repeat(80)).length, 48);
+  let cs = criarConversa([], "a", agora - 10 * dia);
+  assert.equal(tituloDe(cs[0]), "Nova conversa");
+  cs = adicionar(cs, "a", { id: "1", q: "Quero aprender vetores", alvo: "v_basico", em: agora - 10 * dia }, agora - 10 * dia);
+  assert.equal(tituloDe(cs[0]), "Quero aprender vetores");
+  cs = criarConversa(cs, "b", agora - dia, "Revisão da prova");
+  cs = criarConversa(cs, "c", agora);
+  assert.deepEqual(cs.map((c) => c.id), ["c", "b", "a"]);
+  assert.equal(tituloDe(cs[1]), "Revisão da prova");
+  assert.deepEqual(agrupar(cs, agora).map((g) => [g.rotulo, g.itens.map((c) => c.id)]), [["Hoje", ["c"]], ["Ontem", ["b"]], ["Mais antigas", ["a"]]]);
+  cs = adicionar(cs, "a", { id: "2", q: "matrizes", alvo: "m_basico", em: agora }, agora + 1);
+  assert.equal(cs[0].id, "a");
+  assert.deepEqual(excluirConversa(cs, "a").map((c) => c.id), ["c", "b"]);
+  let muitas = [] as ReturnType<typeof criarConversa>;
+  for (let i = 0; i < MAX_CONVERSAS + 5; i++) muitas = criarConversa(muitas, `c${i}`, agora + i);
+  assert.equal(muitas.length, MAX_CONVERSAS);
+  assert.equal(muitas[0].id, `c${MAX_CONVERSAS + 4}`);
 });
 console.log(`${n} grupos de testes de domínio e casos de uso passaram`);
