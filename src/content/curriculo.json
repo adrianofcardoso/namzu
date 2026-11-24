@@ -1,0 +1,1544 @@
+{
+ "conceitos": [
+  {
+   "id": "v_basico",
+   "nome": "O que é um vetor",
+   "modulo": "Vetores",
+   "pre_requisitos": [],
+   "resumo": "Posições numeradas a partir de 0, len(v) e fatiamento.",
+   "secoes": [
+    {
+     "titulo": "Um vetor é uma fileira de caixinhas",
+     "texto": [
+      "Um vetor (em Python, uma lista) guarda vários valores em sequência. Cada valor fica em uma posição numerada, o índice.",
+      "Pense em caixinhas lado a lado: o conteúdo é o valor, e o número da caixinha é o índice."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Os índices começam em 0",
+     "texto": [
+      "O primeiro elemento está no índice 0, o segundo no 1, e assim por diante.",
+      "len(v) devolve quantos elementos existem. Por isso o último índice válido é len(v) - 1."
+     ],
+     "anim": null
+    },
+    {
+     "titulo": "Trocar um valor",
+     "texto": [
+      "v[2] = 5 substitui só o valor da posição 2. O resto do vetor continua igual."
+     ],
+     "anim": null
+    },
+    {
+     "titulo": "Fatiamento: pegar um pedaço",
+     "texto": [
+      "v[a:b] pega os elementos de a até b-1, sem incluir b.",
+      "Omitir a usa o começo e omitir b usa o fim: v[:3] são os três primeiros elementos."
+     ],
+     "anim": 1
+    }
+   ],
+   "erros": [
+    "Usar v[len(v)]: um índice a mais, causa IndexError.",
+    "Contar as posições a partir de 1."
+   ],
+   "aliases": "vetor(es)?~listas?~[íi]ndices?~array~fatia",
+   "exercicios": [
+    "V1",
+    "V9"
+   ]
+  },
+  {
+   "id": "v_percorrer",
+   "nome": "Percorrer um vetor",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_basico"
+   ],
+   "resumo": "for x in v, for i in range(len(v)) e por que x é uma cópia.",
+   "secoes": [
+    {
+     "titulo": "Percorrer pelos valores",
+     "texto": [
+      "for x in v visita cada elemento, na ordem. A cada volta, x guarda o valor da vez.",
+      "Use quando só precisa dos valores, como em uma soma."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Percorrer pelos índices",
+     "texto": [
+      "for i in range(len(v)) entrega as posições 0, 1, ..., len(v) - 1.",
+      "Use quando precisar da posição ou quiser alterar o vetor."
+     ],
+     "anim": 1
+    },
+    {
+     "titulo": "Mudar x não muda o vetor",
+     "texto": [
+      "x é uma cópia do valor. Para alterar o vetor, escreva v[i] = ... usando o índice."
+     ],
+     "anim": null
+    }
+   ],
+   "erros": [
+    "Achar que x = x * 2 altera a lista.",
+    "Usar range(len(v) + 1): passa do último índice."
+   ],
+   "aliases": "percorrer~iterar~for~la[çc]o",
+   "exercicios": [
+    "V2",
+    "V8"
+   ]
+  },
+  {
+   "id": "v_acum",
+   "nome": "Somar, contar e média",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer"
+   ],
+   "resumo": "Acumuladores: um resultado parcial atualizado a cada volta.",
+   "secoes": [
+    {
+     "titulo": "Acumuladores",
+     "texto": [
+      "Um acumulador guarda um resultado parcial: soma, contagem, produto...",
+      "Inicialize ANTES do laço (0 para soma e contagem, 1 para produto) e atualize dentro dele."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Contar com uma condição",
+     "texto": [
+      "Dentro do laço, um if decide quando o contador deve aumentar."
+     ],
+     "anim": null
+    },
+    {
+     "titulo": "A média",
+     "texto": [
+      "Média = soma / len(v). Se o vetor puder ser vazio, trate esse caso antes de dividir, para evitar divisão por zero."
+     ],
+     "anim": 1
+    }
+   ],
+   "erros": [
+    "Iniciar o contador dentro do laço: ele volta a zero a cada volta.",
+    "Esquecer o vetor vazio na média."
+   ],
+   "aliases": "soma~somar~contar~m[ée]dia~acumulador~contador",
+   "exercicios": [
+    "V4",
+    "V7"
+   ]
+  },
+  {
+   "id": "v_extremos",
+   "nome": "Maior e menor elemento",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer"
+   ],
+   "resumo": "Guardar o melhor candidato e a posição dele.",
+   "secoes": [
+    {
+     "titulo": "O maior elemento",
+     "texto": [
+      "Comece com o primeiro elemento (v[0]) como melhor candidato.",
+      "Percorra o vetor e troque o candidato sempre que achar um valor maior."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Por que não começar em 0?",
+     "texto": [
+      "Se todos os valores forem negativos, o 0 seria maior que todos e o resultado sairia errado."
+     ],
+     "anim": null
+    },
+    {
+     "titulo": "A posição do maior",
+     "texto": [
+      "Guarde o índice em vez do valor. Compare com > para ficar com a primeira ocorrência quando houver empate."
+     ],
+     "anim": 1
+    }
+   ],
+   "erros": [
+    "Iniciar o máximo em 0.",
+    "Usar >= e acabar com a última ocorrência em vez da primeira."
+   ],
+   "aliases": "maior elemento~menor elemento~maior~menor~m[áa]ximo~m[íi]nimo",
+   "exercicios": [
+    "V3",
+    "V6"
+   ]
+  },
+  {
+   "id": "v_construir",
+   "nome": "Construir um vetor novo",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer"
+   ],
+   "resumo": "append dentro do laço e percurso de trás para a frente.",
+   "secoes": [
+    {
+     "titulo": "Começar vazio e acrescentar",
+     "texto": [
+      "Crie r = [] e use r.append(valor) dentro do laço para montar o resultado.",
+      "O vetor original continua intacto."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Inverter um vetor",
+     "texto": [
+      "Percorra os índices de trás para a frente: range(len(v) - 1, -1, -1).",
+      "O terceiro argumento do range é o passo: -1 anda para trás."
+     ],
+     "anim": null
+    }
+   ],
+   "erros": [
+    "Parar em 0 e esquecer o índice 0: range(len(v) - 1, 0, -1)."
+   ],
+   "aliases": "inverter~invertido~append~novo vetor~copiar",
+   "exercicios": [
+    "V5"
+   ]
+  },
+  {
+   "id": "v_erros",
+   "nome": "Vetor vazio e casos de borda",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_basico"
+   ],
+   "resumo": "Verificar antes de acessar e testar os casos extremos.",
+   "secoes": [
+    {
+     "titulo": "O vetor vazio",
+     "texto": [
+      "Um vetor vazio não tem v[0] nem último elemento. Acessar dá IndexError.",
+      "Teste len(v) == 0 antes de acessar."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Pense nos casos de borda",
+     "texto": [
+      "Ao resolver um problema, teste mentalmente: vetor vazio, um só elemento, valores negativos e valores repetidos."
+     ],
+     "anim": null
+    }
+   ],
+   "erros": [
+    "Acessar o índice sem checar o tamanho."
+   ],
+   "aliases": "vazio~indexerror~borda~erro",
+   "exercicios": [
+    "V10"
+   ]
+  },
+  {
+   "id": "m_basico",
+   "nome": "O que é uma matriz",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "v_basico"
+   ],
+   "resumo": "Lista de listas: m[i][j] é a linha i, coluna j.",
+   "secoes": [
+    {
+     "titulo": "Uma matriz é uma lista de listas",
+     "texto": [
+      "m[i] é a linha i, que é um vetor. m[i][j] é o elemento da linha i, coluna j.",
+      "len(m) é o número de linhas e len(m[0]) é o número de colunas."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Respeite os limites",
+     "texto": [
+      "Linhas válidas: 0 até len(m) - 1. Colunas válidas: 0 até len(m[0]) - 1.",
+      "Fora disso, o Python mostra IndexError."
+     ],
+     "anim": null
+    }
+   ],
+   "erros": [
+    "Inverter linha e coluna: m[coluna][linha].",
+    "Confundir len(m) com o número de colunas."
+   ],
+   "aliases": "matriz(es)?~m\\[i\\]\\[j\\]~tabela~linhas e colunas",
+   "exercicios": [
+    "M8"
+   ]
+  },
+  {
+   "id": "m_percorrer",
+   "nome": "Percorrer uma matriz",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_basico",
+    "v_percorrer"
+   ],
+   "resumo": "Dois laços: um nas linhas e outro nos elementos de cada linha.",
+   "secoes": [
+    {
+     "titulo": "Dois laços, um dentro do outro",
+     "texto": [
+      "O laço de fora percorre as linhas. O de dentro percorre os elementos de cada linha.",
+      "Se a matriz tem n linhas e k colunas, o bloco interno executa n x k vezes."
+     ],
+     "anim": 0
+    }
+   ],
+   "erros": [
+    "Zerar o acumulador dentro do laço de fora.",
+    "Olhar só a primeira linha."
+   ],
+   "aliases": "percorrer (a )?matriz~dois la[çc]os~aninhad",
+   "exercicios": [
+    "M1",
+    "M7"
+   ]
+  },
+  {
+   "id": "m_somas",
+   "nome": "Somas por linha e por coluna",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer",
+    "v_acum"
+   ],
+   "resumo": "Zerar o acumulador a cada linha e acumular por coluna.",
+   "secoes": [
+    {
+     "titulo": "Soma de cada linha",
+     "texto": [
+      "Zere o acumulador a cada linha nova, dentro do laço de fora, e guarde o resultado com append."
+     ],
+     "anim": 0
+    },
+    {
+     "titulo": "Soma de cada coluna",
+     "texto": [
+      "Crie um vetor de somas, uma posição por coluna, e acumule cada elemento em somas[j].",
+      "Use len(m[0]) para o número de colunas, porque nem toda matriz é quadrada."
+     ],
+     "anim": null
+    }
+   ],
+   "erros": [
+    "Acumulador fora do laço da linha: a soma vaza para a linha seguinte.",
+    "Usar len(m) onde deveria ser len(m[0])."
+   ],
+   "aliases": "soma de linhas e colunas~soma de linhas~soma de colunas~soma por",
+   "exercicios": [
+    "M2",
+    "M3"
+   ]
+  },
+  {
+   "id": "m_diag",
+   "nome": "Diagonais",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer"
+   ],
+   "resumo": "Diagonal principal: linha igual à coluna.",
+   "secoes": [
+    {
+     "titulo": "A diagonal principal",
+     "texto": [
+      "Nos elementos da diagonal principal, a linha é igual à coluna: m[i][i].",
+      "A diagonal secundária usa m[i][n - 1 - i], onde n é o tamanho da matriz.",
+      "Só um laço é suficiente: o índice i serve para linha e coluna."
+     ],
+     "anim": 0
+    }
+   ],
+   "erros": [
+    "Confundir a diagonal principal com a secundária."
+   ],
+   "aliases": "diagonal",
+   "exercicios": [
+    "M4"
+   ]
+  },
+  {
+   "id": "m_transp",
+   "nome": "Matriz transposta",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer",
+    "v_construir"
+   ],
+   "resumo": "Trocar linhas por colunas.",
+   "secoes": [
+    {
+     "titulo": "Linhas viram colunas",
+     "texto": [
+      "A transposta troca linhas por colunas: o elemento m[i][j] vira t[j][i].",
+      "Se m tem n linhas e k colunas, t tem k linhas e n colunas.",
+      "Percorra as colunas no laço de fora e as linhas no de dentro."
+     ],
+     "anim": 0
+    }
+   ],
+   "erros": [
+    "Trocar os limites de linhas e colunas: IndexError em matriz não quadrada."
+   ],
+   "aliases": "transposta~transpor",
+   "exercicios": [
+    "M5"
+   ]
+  },
+  {
+   "id": "m_criar",
+   "nome": "Criar matrizes sem cair no aliasing",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_basico",
+    "v_construir"
+   ],
+   "resumo": "Por que [[0] * n] * m repete a mesma linha.",
+   "secoes": [
+    {
+     "titulo": "Cuidado com as cópias",
+     "texto": [
+      "[[0] * 2] * 2 repete a MESMA lista duas vezes: mudar uma linha muda a outra.",
+      "Crie cada linha dentro de um laço para ter linhas independentes. Veja a diferença na animação."
+     ],
+     "anim": 0
+    }
+   ],
+   "erros": [
+    "Usar [[0] * m] * n e se surpreender quando todas as linhas mudam juntas."
+   ],
+   "aliases": "aliasing~criar matriz~cria matriz",
+   "exercicios": [
+    "M6"
+   ]
+  }
+ ],
+ "exercicios": [
+  {
+   "id": "V1",
+   "conceito": "v_basico",
+   "titulo": "Último elemento",
+   "enunciado": "Escreva ultimo(v), que devolve o último elemento do vetor (assuma vetor não vazio).",
+   "funcao": "ultimo",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def ultimo(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "v[len(v)] está fora do limite (IndexError); índices vão de 0 a len(v)-1",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "esperado": 7,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       4,
+       5
+      ]
+     ],
+     "esperado": 5,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V9",
+   "conceito": "v_basico",
+   "titulo": "Três primeiros",
+   "enunciado": "Escreva tres_primeiros(v): os 3 primeiros elementos (ou todos, se houver menos de 3), usando fatiamento.",
+   "funcao": "tres_primeiros",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def tres_primeiros(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "limite final da fatia é exclusivo",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "esperado": [
+      1,
+      2,
+      3
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "esperado": [
+      1
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       9,
+       8,
+       7
+      ]
+     ],
+     "esperado": [
+      9,
+      8,
+      7
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V2",
+   "conceito": "v_percorrer",
+   "titulo": "Soma do vetor",
+   "enunciado": "Escreva soma_vetor(v) sem usar sum(). Vetor vazio devolve 0.",
+   "funcao": "soma_vetor",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def soma_vetor(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "ignorar o primeiro elemento; acumulador iniciado com valor que já entra na soma",
+   "testes": [
+    {
+     "args": [
+      []
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 6,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "esperado": 0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       10
+      ]
+     ],
+     "esperado": 10,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V8",
+   "conceito": "v_percorrer",
+   "titulo": "Dobrar sem alterar",
+   "enunciado": "Escreva dobra_todos(v): um NOVO vetor com cada valor dobrado. O vetor original não pode mudar.",
+   "funcao": "dobra_todos",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def dobra_todos(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "achar que 'x = x*2' dentro do for altera a lista; alterar o vetor de entrada sem querer",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": [
+      2,
+      4,
+      6
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -1,
+       0
+      ]
+     ],
+     "esperado": [
+      -2,
+      0
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": "v = [1, 2]\nf(v)\nok = (v == [1, 2])"
+  },
+  {
+   "id": "V4",
+   "conceito": "v_acum",
+   "titulo": "Contar ocorrências",
+   "enunciado": "Escreva conta_ocorrencias(v, x): quantas vezes x aparece em v, sem usar v.count.",
+   "funcao": "conta_ocorrencias",
+   "parametros": [
+    "v",
+    "x"
+   ],
+   "codigo_inicial": "def conta_ocorrencias(v, x):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "devolver cedo demais dentro do laço; contador iniciado em 1",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       1,
+       3,
+       1
+      ],
+      1
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [],
+      5
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       2,
+       2
+      ],
+      3
+     ],
+     "esperado": 0,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V7",
+   "conceito": "v_acum",
+   "titulo": "Média",
+   "enunciado": "Escreva media(v). Vetor vazio devolve 0.0.",
+   "funcao": "media",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def media(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "divisão inteira (//) em vez de /; esquecer o caso do vetor vazio (ZeroDivisionError)",
+   "testes": [
+    {
+     "args": [
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     "esperado": 4.0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": 1.5,
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": 0.0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "esperado": 7.0,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V3",
+   "conceito": "v_extremos",
+   "titulo": "Maior elemento",
+   "enunciado": "Escreva maior(v) sem usar max(). Assuma vetor não vazio (pode ter negativos).",
+   "funcao": "maior",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def maior(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "iniciar o máximo em 0 (quebra com negativos)",
+   "testes": [
+    {
+     "args": [
+      [
+       3,
+       9,
+       2
+      ]
+     ],
+     "esperado": 9,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -5,
+       -2,
+       -9
+      ]
+     ],
+     "esperado": -2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       4
+      ]
+     ],
+     "esperado": 4,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       5,
+       5
+      ]
+     ],
+     "esperado": 5,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V6",
+   "conceito": "v_extremos",
+   "titulo": "Índice do maior",
+   "enunciado": "Escreva indice_do_maior(v): o índice da PRIMEIRA ocorrência do maior valor (vetor não vazio).",
+   "funcao": "indice_do_maior",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def indice_do_maior(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": ">= troca em empates (devolve a última ocorrência); confundir índice com valor",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       9,
+       3,
+       9
+      ]
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       9,
+       1
+      ]
+     ],
+     "esperado": 0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 2,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V5",
+   "conceito": "v_construir",
+   "titulo": "Inverter vetor",
+   "enunciado": "Escreva inverte(v), que devolve um NOVO vetor invertido, sem usar reverse() nem [::-1].",
+   "funcao": "inverte",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def inverte(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "range(..., 0, -1) não inclui o índice 0",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": [
+      3,
+      2,
+      1
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": [
+      2,
+      1
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "V10",
+   "conceito": "v_erros",
+   "titulo": "Último seguro",
+   "enunciado": "Escreva ultimo_seguro(v): o último elemento, ou None se o vetor for vazio.",
+   "funcao": "ultimo_seguro",
+   "parametros": [
+    "v"
+   ],
+   "codigo_inicial": "def ultimo_seguro(v):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "acessar índice sem checar se o vetor está vazio (IndexError)",
+   "testes": [
+    {
+     "args": [
+      []
+     ],
+     "esperado": null,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": 2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       8
+      ]
+     ],
+     "esperado": 8,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M8",
+   "conceito": "m_basico",
+   "titulo": "Acesso seguro m[i][j]",
+   "enunciado": "Escreva elemento(m, i, j): m[i][j] se (i, j) estiver dentro da matriz, senão None. Índices negativos contam como fora.",
+   "funcao": "elemento",
+   "parametros": [
+    "m",
+    "i",
+    "j"
+   ],
+   "codigo_inicial": "def elemento(m, i, j):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "não checar limites (IndexError); índice negativo 'funciona' em Python e esconde o erro",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1,
+      0
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      2,
+      0
+     ],
+     "esperado": null,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      0,
+      2
+     ],
+     "esperado": null,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      -1,
+      0
+     ],
+     "esperado": null,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1,
+      1
+     ],
+     "esperado": 4,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M1",
+   "conceito": "m_percorrer",
+   "titulo": "Soma da matriz",
+   "enunciado": "Escreva soma_matriz(m), a soma de todos os elementos.",
+   "funcao": "soma_matriz",
+   "parametros": [
+    "m"
+   ],
+   "codigo_inicial": "def soma_matriz(m):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "olhar só a primeira linha; zerar o acumulador dentro do laço externo",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": 10,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ]
+      ]
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": 21,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M7",
+   "conceito": "m_percorrer",
+   "titulo": "Contar valor na matriz",
+   "enunciado": "Escreva conta_valor(m, x): quantas vezes x aparece na matriz.",
+   "funcao": "conta_valor",
+   "parametros": [
+    "m",
+    "x"
+   ],
+   "codigo_inicial": "def conta_valor(m, x):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "contar linhas que contêm x em vez de ocorrências; olhar só a primeira linha",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      2
+     ],
+     "esperado": 2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      1
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      1
+     ],
+     "esperado": 4,
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M2",
+   "conceito": "m_somas",
+   "titulo": "Soma de cada linha",
+   "enunciado": "Escreva soma_linhas(m): uma lista com a soma de cada linha.",
+   "funcao": "soma_linhas",
+   "parametros": [
+    "m"
+   ],
+   "codigo_inicial": "def soma_linhas(m):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "acumulador fora do laço da linha (acumula entre linhas); confundir linhas com colunas",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      3,
+      7
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      6,
+      15
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M3",
+   "conceito": "m_somas",
+   "titulo": "Soma de cada coluna",
+   "enunciado": "Escreva soma_colunas(m): uma lista com a soma de cada coluna (matriz não vazia, pode não ser quadrada).",
+   "funcao": "soma_colunas",
+   "parametros": [
+    "m"
+   ],
+   "codigo_inicial": "def soma_colunas(m):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "usar len(m) (linhas) no lugar de len(m[0]) (colunas); só funciona em matriz quadrada",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      4,
+      6
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      5,
+      7,
+      9
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M4",
+   "conceito": "m_diag",
+   "titulo": "Diagonal principal",
+   "enunciado": "Escreva diagonal_principal(m) para matriz quadrada: lista com m[0][0], m[1][1], ...",
+   "funcao": "diagonal_principal",
+   "parametros": [
+    "m"
+   ],
+   "codigo_inicial": "def diagonal_principal(m):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "confundir diagonal principal com secundária; off-by-one no limite",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      1,
+      4
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "esperado": [
+      1,
+      5,
+      9
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     "esperado": [
+      7
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M5",
+   "conceito": "m_transp",
+   "titulo": "Transposta",
+   "enunciado": "Escreva transposta(m): a matriz transposta (linhas viram colunas). Matriz não vazia.",
+   "funcao": "transposta",
+   "parametros": [
+    "m"
+   ],
+   "codigo_inicial": "def transposta(m):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "trocar os limites de linhas e colunas (IndexError em matriz não quadrada)",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       6
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       5
+      ]
+     ],
+     "visivel": false
+    }
+   ],
+   "extra": null
+  },
+  {
+   "id": "M6",
+   "conceito": "m_criar",
+   "titulo": "Criar matriz (cuidado com cópias)",
+   "enunciado": "Escreva cria_matriz(n, m, valor): matriz n x m preenchida com valor. Alterar uma célula não pode afetar outras linhas.",
+   "funcao": "cria_matriz",
+   "parametros": [
+    "n",
+    "m",
+    "valor"
+   ],
+   "codigo_inicial": "def cria_matriz(n, m, valor):\n    # escreva seu código aqui\n    pass",
+   "erro_comum": "[[v]*m]*n repete a MESMA linha (aliasing); trocar n e m",
+   "testes": [
+    {
+     "args": [
+      2,
+      3,
+      0
+     ],
+     "esperado": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      1,
+      1,
+      7
+     ],
+     "esperado": [
+      [
+       7
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      0,
+      3,
+      1
+     ],
+     "esperado": [],
+     "visivel": false
+    }
+   ],
+   "extra": "r = f(2, 2, 0)\nr[0][0] = 9\nok = (r[1][0] == 0)"
+  }
+ ]
+}

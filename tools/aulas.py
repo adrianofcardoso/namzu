@@ -1,0 +1,95 @@
+"""Currículo do MVP: vetores e matrizes (fundamentos). Texto curado + trechos que viram animações."""
+S = lambda t, tx, a=None: {"titulo": t, "texto": tx, "anim": a}
+
+AULAS = [
+ {"id": "v_basico", "nome": "O que é um vetor", "modulo": "Vetores", "pre": [], "aliases": "vetor(es)?~listas?~[íi]ndices?~array~fatia",
+  "resumo": "Posições numeradas a partir de 0, len(v) e fatiamento.",
+  "secoes": [
+   S("Um vetor é uma fileira de caixinhas", ["Um vetor (em Python, uma lista) guarda vários valores em sequência. Cada valor fica em uma posição numerada, o índice.", "Pense em caixinhas lado a lado: o conteúdo é o valor, e o número da caixinha é o índice."], 0),
+   S("Os índices começam em 0", ["O primeiro elemento está no índice 0, o segundo no 1, e assim por diante.", "len(v) devolve quantos elementos existem. Por isso o último índice válido é len(v) - 1."]),
+   S("Trocar um valor", ["v[2] = 5 substitui só o valor da posição 2. O resto do vetor continua igual."]),
+   S("Fatiamento: pegar um pedaço", ["v[a:b] pega os elementos de a até b-1, sem incluir b.", "Omitir a usa o começo e omitir b usa o fim: v[:3] são os três primeiros elementos."], 1)],
+  "snippets": [
+   {"titulo": "Lendo e trocando valores", "codigo": "v = [4, 7, 1, 9]\nprimeiro = v[0]\nultimo = v[len(v) - 1]\nv[2] = 5\ntotal = len(v)"},
+   {"titulo": "Fatias", "codigo": "v = [10, 20, 30, 40, 50]\nprimeiros = v[:3]\nmeio = v[1:4]"}],
+  "erros": ["Usar v[len(v)]: um índice a mais, causa IndexError.", "Contar as posições a partir de 1."], "exercicios": ["V1", "V9"]},
+ {"id": "v_percorrer", "nome": "Percorrer um vetor", "modulo": "Vetores", "pre": ["v_basico"], "aliases": "percorrer~iterar~for~la[çc]o",
+  "resumo": "for x in v, for i in range(len(v)) e por que x é uma cópia.",
+  "secoes": [
+   S("Percorrer pelos valores", ["for x in v visita cada elemento, na ordem. A cada volta, x guarda o valor da vez.", "Use quando só precisa dos valores, como em uma soma."], 0),
+   S("Percorrer pelos índices", ["for i in range(len(v)) entrega as posições 0, 1, ..., len(v) - 1.", "Use quando precisar da posição ou quiser alterar o vetor."], 1),
+   S("Mudar x não muda o vetor", ["x é uma cópia do valor. Para alterar o vetor, escreva v[i] = ... usando o índice."])],
+  "snippets": [
+   {"titulo": "Somando com for x in v", "codigo": "v = [3, 1, 2]\ntotal = 0\nfor x in v:\n    total += x"},
+   {"titulo": "Dobrando cada valor pelo índice", "codigo": "v = [3, 1, 2]\nfor i in range(len(v)):\n    v[i] = v[i] * 2"}],
+  "erros": ["Achar que x = x * 2 altera a lista.", "Usar range(len(v) + 1): passa do último índice."], "exercicios": ["V2", "V8"]},
+ {"id": "v_acum", "nome": "Somar, contar e média", "modulo": "Vetores", "pre": ["v_percorrer"], "aliases": "soma~somar~contar~m[ée]dia~acumulador~contador",
+  "resumo": "Acumuladores: um resultado parcial atualizado a cada volta.",
+  "secoes": [
+   S("Acumuladores", ["Um acumulador guarda um resultado parcial: soma, contagem, produto...", "Inicialize ANTES do laço (0 para soma e contagem, 1 para produto) e atualize dentro dele."], 0),
+   S("Contar com uma condição", ["Dentro do laço, um if decide quando o contador deve aumentar."]),
+   S("A média", ["Média = soma / len(v). Se o vetor puder ser vazio, trate esse caso antes de dividir, para evitar divisão por zero."], 1)],
+  "snippets": [
+   {"titulo": "Contando ocorrências", "codigo": "v = [2, 4, 2, 6]\nalvo = 2\nc = 0\nfor x in v:\n    if x == alvo:\n        c += 1"},
+   {"titulo": "Calculando a média", "codigo": "v = [2, 4, 6]\ns = 0\nfor x in v:\n    s += x\nmedia = s / len(v)"}],
+  "erros": ["Iniciar o contador dentro do laço: ele volta a zero a cada volta.", "Esquecer o vetor vazio na média."], "exercicios": ["V4", "V7"]},
+ {"id": "v_extremos", "nome": "Maior e menor elemento", "modulo": "Vetores", "pre": ["v_percorrer"], "aliases": "maior elemento~menor elemento~maior~menor~m[áa]ximo~m[íi]nimo",
+  "resumo": "Guardar o melhor candidato e a posição dele.",
+  "secoes": [
+   S("O maior elemento", ["Comece com o primeiro elemento (v[0]) como melhor candidato.", "Percorra o vetor e troque o candidato sempre que achar um valor maior."], 0),
+   S("Por que não começar em 0?", ["Se todos os valores forem negativos, o 0 seria maior que todos e o resultado sairia errado."]),
+   S("A posição do maior", ["Guarde o índice em vez do valor. Compare com > para ficar com a primeira ocorrência quando houver empate."], 1)],
+  "snippets": [
+   {"titulo": "Procurando o maior", "codigo": "v = [3, 9, 2, 7]\nm = v[0]\nfor x in v:\n    if x > m:\n        m = x"},
+   {"titulo": "Procurando a posição do maior", "codigo": "v = [1, 9, 3, 9]\nim = 0\nfor i in range(len(v)):\n    if v[i] > v[im]:\n        im = i"}],
+  "erros": ["Iniciar o máximo em 0.", "Usar >= e acabar com a última ocorrência em vez da primeira."], "exercicios": ["V3", "V6"]},
+ {"id": "v_construir", "nome": "Construir um vetor novo", "modulo": "Vetores", "pre": ["v_percorrer"], "aliases": "inverter~invertido~append~novo vetor~copiar",
+  "resumo": "append dentro do laço e percurso de trás para a frente.",
+  "secoes": [
+   S("Começar vazio e acrescentar", ["Crie r = [] e use r.append(valor) dentro do laço para montar o resultado.", "O vetor original continua intacto."], 0),
+   S("Inverter um vetor", ["Percorra os índices de trás para a frente: range(len(v) - 1, -1, -1).", "O terceiro argumento do range é o passo: -1 anda para trás."])],
+  "snippets": [{"titulo": "Invertendo", "codigo": "v = [1, 2, 3]\nr = []\nfor i in range(len(v) - 1, -1, -1):\n    r.append(v[i])"}],
+  "erros": ["Parar em 0 e esquecer o índice 0: range(len(v) - 1, 0, -1)."], "exercicios": ["V5"]},
+ {"id": "v_erros", "nome": "Vetor vazio e casos de borda", "modulo": "Vetores", "pre": ["v_basico"], "aliases": "vazio~indexerror~borda~erro",
+  "resumo": "Verificar antes de acessar e testar os casos extremos.",
+  "secoes": [
+   S("O vetor vazio", ["Um vetor vazio não tem v[0] nem último elemento. Acessar dá IndexError.", "Teste len(v) == 0 antes de acessar."], 0),
+   S("Pense nos casos de borda", ["Ao resolver um problema, teste mentalmente: vetor vazio, um só elemento, valores negativos e valores repetidos."])],
+  "snippets": [{"titulo": "Verificando antes de acessar", "codigo": "v = []\nif len(v) == 0:\n    ultimo = None\nelse:\n    ultimo = v[len(v) - 1]"}],
+  "erros": ["Acessar o índice sem checar o tamanho."], "exercicios": ["V10"]},
+ {"id": "m_basico", "nome": "O que é uma matriz", "modulo": "Matrizes", "pre": ["v_basico"], "aliases": "matriz(es)?~m\\[i\\]\\[j\\]~tabela~linhas e colunas",
+  "resumo": "Lista de listas: m[i][j] é a linha i, coluna j.",
+  "secoes": [
+   S("Uma matriz é uma lista de listas", ["m[i] é a linha i, que é um vetor. m[i][j] é o elemento da linha i, coluna j.", "len(m) é o número de linhas e len(m[0]) é o número de colunas."], 0),
+   S("Respeite os limites", ["Linhas válidas: 0 até len(m) - 1. Colunas válidas: 0 até len(m[0]) - 1.", "Fora disso, o Python mostra IndexError."])],
+  "snippets": [{"titulo": "Lendo uma matriz 2x3", "codigo": "m = [[1, 2, 3], [4, 5, 6]]\nlinhas = len(m)\ncolunas = len(m[0])\nx = m[1][2]"}],
+  "erros": ["Inverter linha e coluna: m[coluna][linha].", "Confundir len(m) com o número de colunas."], "exercicios": ["M8"]},
+ {"id": "m_percorrer", "nome": "Percorrer uma matriz", "modulo": "Matrizes", "pre": ["m_basico", "v_percorrer"], "aliases": "percorrer (a )?matriz~dois la[çc]os~aninhad",
+  "resumo": "Dois laços: um nas linhas e outro nos elementos de cada linha.",
+  "secoes": [
+   S("Dois laços, um dentro do outro", ["O laço de fora percorre as linhas. O de dentro percorre os elementos de cada linha.", "Se a matriz tem n linhas e k colunas, o bloco interno executa n x k vezes."], 0)],
+  "snippets": [{"titulo": "Somando todos os elementos", "codigo": "m = [[1, 2], [3, 4]]\ntotal = 0\nfor linha in m:\n    for x in linha:\n        total += x"}],
+  "erros": ["Zerar o acumulador dentro do laço de fora.", "Olhar só a primeira linha."], "exercicios": ["M1", "M7"]},
+ {"id": "m_somas", "nome": "Somas por linha e por coluna", "modulo": "Matrizes", "pre": ["m_percorrer", "v_acum"], "aliases": "soma de linhas e colunas~soma de linhas~soma de colunas~soma por",
+  "resumo": "Zerar o acumulador a cada linha e acumular por coluna.",
+  "secoes": [
+   S("Soma de cada linha", ["Zere o acumulador a cada linha nova, dentro do laço de fora, e guarde o resultado com append."], 0),
+   S("Soma de cada coluna", ["Crie um vetor de somas, uma posição por coluna, e acumule cada elemento em somas[j].", "Use len(m[0]) para o número de colunas, porque nem toda matriz é quadrada."])],
+  "snippets": [{"titulo": "Soma de cada linha", "codigo": "m = [[1, 2], [3, 4]]\nsomas = []\nfor linha in m:\n    s = 0\n    for x in linha:\n        s += x\n    somas.append(s)"}],
+  "erros": ["Acumulador fora do laço da linha: a soma vaza para a linha seguinte.", "Usar len(m) onde deveria ser len(m[0])."], "exercicios": ["M2", "M3"]},
+ {"id": "m_diag", "nome": "Diagonais", "modulo": "Matrizes", "pre": ["m_percorrer"], "aliases": "diagonal",
+  "resumo": "Diagonal principal: linha igual à coluna.",
+  "secoes": [S("A diagonal principal", ["Nos elementos da diagonal principal, a linha é igual à coluna: m[i][i].", "A diagonal secundária usa m[i][n - 1 - i], onde n é o tamanho da matriz.", "Só um laço é suficiente: o índice i serve para linha e coluna."], 0)],
+  "snippets": [{"titulo": "Diagonal principal", "codigo": "m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nd = []\nfor i in range(len(m)):\n    d.append(m[i][i])"}],
+  "erros": ["Confundir a diagonal principal com a secundária."], "exercicios": ["M4"]},
+ {"id": "m_transp", "nome": "Matriz transposta", "modulo": "Matrizes", "pre": ["m_percorrer", "v_construir"], "aliases": "transposta~transpor",
+  "resumo": "Trocar linhas por colunas.",
+  "secoes": [S("Linhas viram colunas", ["A transposta troca linhas por colunas: o elemento m[i][j] vira t[j][i].", "Se m tem n linhas e k colunas, t tem k linhas e n colunas.", "Percorra as colunas no laço de fora e as linhas no de dentro."], 0)],
+  "snippets": [{"titulo": "Transpondo uma matriz 2x3", "codigo": "m = [[1, 2, 3], [4, 5, 6]]\nt = []\nfor j in range(len(m[0])):\n    linha = []\n    for i in range(len(m)):\n        linha.append(m[i][j])\n    t.append(linha)"}],
+  "erros": ["Trocar os limites de linhas e colunas: IndexError em matriz não quadrada."], "exercicios": ["M5"]},
+ {"id": "m_criar", "nome": "Criar matrizes sem cair no aliasing", "modulo": "Matrizes", "pre": ["m_basico", "v_construir"], "aliases": "aliasing~criar matriz~cria matriz",
+  "resumo": "Por que [[0] * n] * m repete a mesma linha.",
+  "secoes": [S("Cuidado com as cópias", ["[[0] * 2] * 2 repete a MESMA lista duas vezes: mudar uma linha muda a outra.", "Crie cada linha dentro de um laço para ter linhas independentes. Veja a diferença na animação."], 0)],
+  "snippets": [{"titulo": "Matriz errada x matriz certa", "codigo": "errada = [[0] * 2] * 2\nerrada[0][0] = 9\ncerta = []\nfor i in range(2):\n    certa.append([0] * 2)\ncerta[0][0] = 9"}],
+  "erros": ["Usar [[0] * m] * n e se surpreender quando todas as linhas mudam juntas."], "exercicios": ["M6"]},
+]

@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  testar-e-compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: python3 tools/gerar_conteudo.py && git diff --exit-code src/content   # aulas e animações sincronizadas com tools/
+      - run: npm ci
+      - run: npm test                                  # banco de exercícios, juiz Python, rastreador, domínio e Tracer
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: chave-de-exemplo
+          NEXT_PUBLIC_DOMINIOS_EMAIL: ufma.br

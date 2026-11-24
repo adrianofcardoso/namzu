@@ -1,0 +1,1806 @@
+{
+ "versao": "0.1",
+ "linguagem": "Python 3",
+ "conceitos": [
+  {
+   "id": "l_while",
+   "nome": "while: condição e atualização",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": []
+  },
+  {
+   "id": "l_for",
+   "nome": "for e range",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": [
+    "l_while"
+   ]
+  },
+  {
+   "id": "l_acum",
+   "nome": "Contadores e acumuladores",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": [
+    "l_for"
+   ]
+  },
+  {
+   "id": "l_ctrl",
+   "nome": "break e continue",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": [
+    "l_for"
+   ]
+  },
+  {
+   "id": "l_aninhado",
+   "nome": "Laços aninhados",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": [
+    "l_for",
+    "l_acum"
+   ]
+  },
+  {
+   "id": "l_infinito",
+   "nome": "Depurar laço infinito",
+   "modulo": "Laços de repetição",
+   "pre_requisitos": [
+    "l_while"
+   ]
+  },
+  {
+   "id": "v_idx",
+   "nome": "Criar e indexar (índice 0)",
+   "modulo": "Vetores",
+   "pre_requisitos": []
+  },
+  {
+   "id": "v_percorrer",
+   "nome": "Percorrer vetor (valor e índice)",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_idx",
+    "l_for"
+   ]
+  },
+  {
+   "id": "v_acum",
+   "nome": "Somar, contar, média",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer",
+    "l_acum"
+   ]
+  },
+  {
+   "id": "v_extremos",
+   "nome": "Maior, menor, posição",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer"
+   ]
+  },
+  {
+   "id": "v_construir",
+   "nome": "Construir novo vetor (append)",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_percorrer"
+   ]
+  },
+  {
+   "id": "v_slice",
+   "nome": "Fatiamento",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_idx"
+   ]
+  },
+  {
+   "id": "v_erros",
+   "nome": "IndexError e vetor vazio",
+   "modulo": "Vetores",
+   "pre_requisitos": [
+    "v_idx"
+   ]
+  },
+  {
+   "id": "m_criar",
+   "nome": "Criar matriz e aliasing",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "v_idx"
+   ]
+  },
+  {
+   "id": "m_acessar",
+   "nome": "Acessar m[i][j] e limites",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_criar",
+    "v_erros"
+   ]
+  },
+  {
+   "id": "m_percorrer",
+   "nome": "Percorrer com laços aninhados",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_acessar",
+    "l_aninhado",
+    "v_percorrer"
+   ]
+  },
+  {
+   "id": "m_somas",
+   "nome": "Somas por linha e coluna",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer",
+    "v_acum"
+   ]
+  },
+  {
+   "id": "m_diag",
+   "nome": "Diagonais",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer"
+   ]
+  },
+  {
+   "id": "m_transp",
+   "nome": "Transposta",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer"
+   ]
+  },
+  {
+   "id": "m_busca",
+   "nome": "Busca e contagem",
+   "modulo": "Matrizes",
+   "pre_requisitos": [
+    "m_percorrer"
+   ]
+  }
+ ],
+ "exercicios": [
+  {
+   "id": "L1",
+   "modulo": "Laços de repetição",
+   "conceito": "l_for",
+   "titulo": "Soma de 1 até n",
+   "enunciado": "Escreva soma_ate(n), que devolve 1 + 2 + ... + n (0 se n for 0).",
+   "funcao": "soma_ate",
+   "codigo_inicial": null,
+   "solucao_referencia": "def soma_ate(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total",
+   "testes": [
+    {
+     "args": [
+      0
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "esperado": 15,
+     "visivel": false
+    },
+    {
+     "args": [
+      100
+     ],
+     "esperado": 5050,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "range(n) para antes de n (off-by-one); acumulador sobrescrito com = em vez de +=",
+   "mutantes_de_validacao": [
+    "def soma_ate(n):\n    total = 0\n    for i in range(1, n):\n        total += i\n    return total",
+    "def soma_ate(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = i\n    return total"
+   ]
+  },
+  {
+   "id": "L2",
+   "modulo": "Laços de repetição",
+   "conceito": "l_acum",
+   "titulo": "Contar pares",
+   "enunciado": "Escreva conta_pares(n), que conta quantos números de 1 a n são pares.",
+   "funcao": "conta_pares",
+   "codigo_inicial": null,
+   "solucao_referencia": "def conta_pares(n):\n    c = 0\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            c += 1\n    return c",
+   "testes": [
+    {
+     "args": [
+      0
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "esperado": 5,
+     "visivel": false
+    },
+    {
+     "args": [
+      11
+     ],
+     "esperado": 5,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "contador começando errado ou condição invertida",
+   "mutantes_de_validacao": [
+    "def conta_pares(n):\n    c = 0\n    for i in range(1, n):\n        if i % 2 == 0:\n            c += 1\n    return c",
+    "def conta_pares(n):\n    c = 0\n    for i in range(1, n + 1):\n        if i % 2 == 1:\n            c += 1\n    return c"
+   ]
+  },
+  {
+   "id": "L3",
+   "modulo": "Laços de repetição",
+   "conceito": "l_while",
+   "titulo": "Fatorial com while",
+   "enunciado": "Escreva fatorial(n) usando while. fatorial(0) = 1.",
+   "funcao": "fatorial",
+   "codigo_inicial": null,
+   "solucao_referencia": "def fatorial(n):\n    r = 1\n    i = 2\n    while i <= n:\n        r *= i\n        i += 1\n    return r",
+   "testes": [
+    {
+     "args": [
+      0
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      5
+     ],
+     "esperado": 120,
+     "visivel": false
+    },
+    {
+     "args": [
+      10
+     ],
+     "esperado": 3628800,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "acumulador de produto iniciado em 0; condição < em vez de <=",
+   "mutantes_de_validacao": [
+    "def fatorial(n):\n    r = 0\n    i = 2\n    while i <= n:\n        r *= i\n        i += 1\n    return r",
+    "def fatorial(n):\n    r = 1\n    i = 2\n    while i < n:\n        r *= i\n        i += 1\n    return r"
+   ]
+  },
+  {
+   "id": "L4",
+   "modulo": "Laços de repetição",
+   "conceito": "l_while",
+   "titulo": "Próximo múltiplo",
+   "enunciado": "Escreva primeiro_multiplo(n, k): o menor múltiplo de k estritamente maior que n.",
+   "funcao": "primeiro_multiplo",
+   "codigo_inicial": null,
+   "solucao_referencia": "def primeiro_multiplo(n, k):\n    m = n + 1\n    while m % k != 0:\n        m += 1\n    return m",
+   "testes": [
+    {
+     "args": [
+      10,
+      3
+     ],
+     "esperado": 12,
+     "visivel": true
+    },
+    {
+     "args": [
+      12,
+      3
+     ],
+     "esperado": 15,
+     "visivel": true
+    },
+    {
+     "args": [
+      0,
+      7
+     ],
+     "esperado": 7,
+     "visivel": false
+    },
+    {
+     "args": [
+      6,
+      1
+     ],
+     "esperado": 7,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "começar em n (inclui n) ou saltar de k em k a partir de um valor que não é múltiplo",
+   "mutantes_de_validacao": [
+    "def primeiro_multiplo(n, k):\n    m = n\n    while m % k != 0:\n        m += 1\n    return m",
+    "def primeiro_multiplo(n, k):\n    m = n + 1\n    while m % k != 0:\n        m += k\n    return m"
+   ]
+  },
+  {
+   "id": "L5",
+   "modulo": "Laços de repetição",
+   "conceito": "l_for",
+   "titulo": "Tabuada",
+   "enunciado": "Escreva tabuada(n), que devolve a lista [n*1, n*2, ..., n*10].",
+   "funcao": "tabuada",
+   "codigo_inicial": null,
+   "solucao_referencia": "def tabuada(n):\n    r = []\n    for i in range(1, 11):\n        r.append(n * i)\n    return r",
+   "testes": [
+    {
+     "args": [
+      3
+     ],
+     "esperado": [
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      27,
+      30
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "esperado": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      10
+     ],
+     "esperado": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "range(10) começa em 0",
+   "mutantes_de_validacao": [
+    "def tabuada(n):\n    r = []\n    for i in range(10):\n        r.append(n * i)\n    return r",
+    "def tabuada(n):\n    r = []\n    for i in range(1, 11):\n        r.append(n + i)\n    return r"
+   ]
+  },
+  {
+   "id": "L6",
+   "modulo": "Laços de repetição",
+   "conceito": "l_aninhado",
+   "titulo": "Triângulo de asteriscos",
+   "enunciado": "Escreva triangulo(n), que devolve uma lista de n strings: '*', '**', ..., n asteriscos. Use dois laços.",
+   "funcao": "triangulo",
+   "codigo_inicial": null,
+   "solucao_referencia": "def triangulo(n):\n    r = []\n    for i in range(1, n + 1):\n        linha = ''\n        for j in range(i):\n            linha += '*'\n        r.append(linha)\n    return r",
+   "testes": [
+    {
+     "args": [
+      0
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "esperado": [
+      "*"
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      3
+     ],
+     "esperado": [
+      "*",
+      "**",
+      "***"
+     ],
+     "visivel": false
+    },
+    {
+     "args": [
+      4
+     ],
+     "esperado": [
+      "*",
+      "**",
+      "***",
+      "****"
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "limite do laço interno não depende do externo; off-by-one",
+   "mutantes_de_validacao": [
+    "def triangulo(n):\n    r = []\n    for i in range(n):\n        linha = ''\n        for j in range(i):\n            linha += '*'\n        r.append(linha)\n    return r",
+    "def triangulo(n):\n    r = []\n    for i in range(1, n + 1):\n        linha = ''\n        for j in range(n):\n            linha += '*'\n        r.append(linha)\n    return r"
+   ]
+  },
+  {
+   "id": "L7",
+   "modulo": "Laços de repetição",
+   "conceito": "l_while",
+   "titulo": "Passos de Collatz",
+   "enunciado": "Escreva collatz_passos(n): quantos passos até chegar a 1. Se n é par, n vira n//2; se ímpar, vira 3n+1.",
+   "funcao": "collatz_passos",
+   "codigo_inicial": null,
+   "solucao_referencia": "def collatz_passos(n):\n    p = 0\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        p += 1\n    return p",
+   "testes": [
+    {
+     "args": [
+      1
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      6
+     ],
+     "esperado": 8,
+     "visivel": true
+    },
+    {
+     "args": [
+      7
+     ],
+     "esperado": 16,
+     "visivel": false
+    },
+    {
+     "args": [
+      27
+     ],
+     "esperado": 111,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "contador atualizado só em um ramo do if; contador iniciado errado",
+   "mutantes_de_validacao": [
+    "def collatz_passos(n):\n    p = 0\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n            p += 1\n        else:\n            n = 3 * n + 1\n    return p",
+    "def collatz_passos(n):\n    p = 1\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        p += 1\n    return p"
+   ]
+  },
+  {
+   "id": "L8",
+   "modulo": "Laços de repetição",
+   "conceito": "l_ctrl",
+   "titulo": "Primeiro negativo (break)",
+   "enunciado": "Escreva primeiro_negativo(v): o índice do primeiro valor negativo, ou -1 se não houver. Pare assim que achar.",
+   "funcao": "primeiro_negativo",
+   "codigo_inicial": null,
+   "solucao_referencia": "def primeiro_negativo(v):\n    for i in range(len(v)):\n        if v[i] < 0:\n            return i\n    return -1",
+   "testes": [
+    {
+     "args": [
+      [
+       3,
+       -1,
+       2
+      ]
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": -1,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -5
+      ]
+     ],
+     "esperado": 0,
+     "visivel": false
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": -1,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       -2,
+       -3
+      ]
+     ],
+     "esperado": 1,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "não interromper o laço (devolve o último); devolver o valor em vez do índice",
+   "mutantes_de_validacao": [
+    "def primeiro_negativo(v):\n    r = -1\n    for i in range(len(v)):\n        if v[i] < 0:\n            r = i\n    return r",
+    "def primeiro_negativo(v):\n    for x in v:\n        if x < 0:\n            return x\n    return -1"
+   ]
+  },
+  {
+   "id": "L9",
+   "modulo": "Laços de repetição",
+   "conceito": "l_infinito",
+   "titulo": "Corrigir laço infinito",
+   "enunciado": "A contagem regressiva abaixo trava. Corrija contagem_regressiva(n), que devolve [n, n-1, ..., 1].",
+   "funcao": "contagem_regressiva",
+   "codigo_inicial": "def contagem_regressiva(n):\n    r = []\n    while n > 0:\n        r.append(n)\n    return r",
+   "solucao_referencia": "def contagem_regressiva(n):\n    r = []\n    while n > 0:\n        r.append(n)\n        n -= 1\n    return r",
+   "testes": [
+    {
+     "args": [
+      3
+     ],
+     "esperado": [
+      3,
+      2,
+      1
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      0
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      1
+     ],
+     "esperado": [
+      1
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "variável de controle não atualizada dentro do while (laço infinito)",
+   "mutantes_de_validacao": [
+    "def contagem_regressiva(n):\n    r = []\n    while n >= 0:\n        r.append(n)\n        n -= 1\n    return r"
+   ]
+  },
+  {
+   "id": "V1",
+   "modulo": "Vetores",
+   "conceito": "v_idx",
+   "titulo": "Último elemento",
+   "enunciado": "Escreva ultimo(v), que devolve o último elemento do vetor (assuma vetor não vazio).",
+   "funcao": "ultimo",
+   "codigo_inicial": null,
+   "solucao_referencia": "def ultimo(v):\n    return v[len(v) - 1]",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "esperado": 7,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       4,
+       5
+      ]
+     ],
+     "esperado": 5,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "v[len(v)] está fora do limite (IndexError); índices vão de 0 a len(v)-1",
+   "mutantes_de_validacao": [
+    "def ultimo(v):\n    return v[len(v)]",
+    "def ultimo(v):\n    return v[1]"
+   ]
+  },
+  {
+   "id": "V2",
+   "modulo": "Vetores",
+   "conceito": "v_acum",
+   "titulo": "Soma do vetor",
+   "enunciado": "Escreva soma_vetor(v) sem usar sum(). Vetor vazio devolve 0.",
+   "funcao": "soma_vetor",
+   "codigo_inicial": null,
+   "solucao_referencia": "def soma_vetor(v):\n    total = 0\n    for x in v:\n        total += x\n    return total",
+   "testes": [
+    {
+     "args": [
+      []
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 6,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -1,
+       1
+      ]
+     ],
+     "esperado": 0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       10
+      ]
+     ],
+     "esperado": 10,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "ignorar o primeiro elemento; acumulador iniciado com valor que já entra na soma",
+   "mutantes_de_validacao": [
+    "def soma_vetor(v):\n    total = 0\n    for i in range(1, len(v)):\n        total += v[i]\n    return total",
+    "def soma_vetor(v):\n    total = v[0]\n    for x in v:\n        total += x\n    return total"
+   ]
+  },
+  {
+   "id": "V3",
+   "modulo": "Vetores",
+   "conceito": "v_extremos",
+   "titulo": "Maior elemento",
+   "enunciado": "Escreva maior(v) sem usar max(). Assuma vetor não vazio (pode ter negativos).",
+   "funcao": "maior",
+   "codigo_inicial": null,
+   "solucao_referencia": "def maior(v):\n    m = v[0]\n    for x in v:\n        if x > m:\n            m = x\n    return m",
+   "testes": [
+    {
+     "args": [
+      [
+       3,
+       9,
+       2
+      ]
+     ],
+     "esperado": 9,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -5,
+       -2,
+       -9
+      ]
+     ],
+     "esperado": -2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       4
+      ]
+     ],
+     "esperado": 4,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       5,
+       5
+      ]
+     ],
+     "esperado": 5,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "iniciar o máximo em 0 (quebra com negativos)",
+   "mutantes_de_validacao": [
+    "def maior(v):\n    m = 0\n    for x in v:\n        if x > m:\n            m = x\n    return m",
+    "def maior(v):\n    m = v[0]\n    for x in v:\n        m = x\n    return m"
+   ]
+  },
+  {
+   "id": "V4",
+   "modulo": "Vetores",
+   "conceito": "v_acum",
+   "titulo": "Contar ocorrências",
+   "enunciado": "Escreva conta_ocorrencias(v, x): quantas vezes x aparece em v, sem usar v.count.",
+   "funcao": "conta_ocorrencias",
+   "codigo_inicial": null,
+   "solucao_referencia": "def conta_ocorrencias(v, x):\n    c = 0\n    for y in v:\n        if y == x:\n            c += 1\n    return c",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       1,
+       3,
+       1
+      ],
+      1
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [],
+      5
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       2,
+       2
+      ],
+      3
+     ],
+     "esperado": 0,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "devolver cedo demais dentro do laço; contador iniciado em 1",
+   "mutantes_de_validacao": [
+    "def conta_ocorrencias(v, x):\n    for y in v:\n        if y == x:\n            return 1\n    return 0",
+    "def conta_ocorrencias(v, x):\n    c = 1\n    for y in v:\n        if y == x:\n            c += 1\n    return c"
+   ]
+  },
+  {
+   "id": "V5",
+   "modulo": "Vetores",
+   "conceito": "v_construir",
+   "titulo": "Inverter vetor",
+   "enunciado": "Escreva inverte(v), que devolve um NOVO vetor invertido, sem usar reverse() nem [::-1].",
+   "funcao": "inverte",
+   "codigo_inicial": null,
+   "solucao_referencia": "def inverte(v):\n    r = []\n    for i in range(len(v) - 1, -1, -1):\n        r.append(v[i])\n    return r",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": [
+      3,
+      2,
+      1
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": [
+      2,
+      1
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "range(..., 0, -1) não inclui o índice 0",
+   "mutantes_de_validacao": [
+    "def inverte(v):\n    r = []\n    for i in range(len(v) - 1, 0, -1):\n        r.append(v[i])\n    return r",
+    "def inverte(v):\n    return v"
+   ]
+  },
+  {
+   "id": "V6",
+   "modulo": "Vetores",
+   "conceito": "v_extremos",
+   "titulo": "Índice do maior",
+   "enunciado": "Escreva indice_do_maior(v): o índice da PRIMEIRA ocorrência do maior valor (vetor não vazio).",
+   "funcao": "indice_do_maior",
+   "codigo_inicial": null,
+   "solucao_referencia": "def indice_do_maior(v):\n    im = 0\n    for i in range(len(v)):\n        if v[i] > v[im]:\n            im = i\n    return im",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       9,
+       3,
+       9
+      ]
+     ],
+     "esperado": 1,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       5
+      ]
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       9,
+       1
+      ]
+     ],
+     "esperado": 0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": 2,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": ">= troca em empates (devolve a última ocorrência); confundir índice com valor",
+   "mutantes_de_validacao": [
+    "def indice_do_maior(v):\n    im = 0\n    for i in range(len(v)):\n        if v[i] >= v[im]:\n            im = i\n    return im",
+    "def indice_do_maior(v):\n    m = v[0]\n    for x in v:\n        if x > m:\n            m = x\n    return m"
+   ]
+  },
+  {
+   "id": "V7",
+   "modulo": "Vetores",
+   "conceito": "v_acum",
+   "titulo": "Média",
+   "enunciado": "Escreva media(v). Vetor vazio devolve 0.0.",
+   "funcao": "media",
+   "codigo_inicial": null,
+   "solucao_referencia": "def media(v):\n    if len(v) == 0:\n        return 0.0\n    s = 0\n    for x in v:\n        s += x\n    return s / len(v)",
+   "testes": [
+    {
+     "args": [
+      [
+       2,
+       4,
+       6
+      ]
+     ],
+     "esperado": 4.0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": 1.5,
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": 0.0,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       7
+      ]
+     ],
+     "esperado": 7.0,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "divisão inteira (//) em vez de /; esquecer o caso do vetor vazio (ZeroDivisionError)",
+   "mutantes_de_validacao": [
+    "def media(v):\n    if len(v) == 0:\n        return 0.0\n    s = 0\n    for x in v:\n        s += x\n    return s // len(v)",
+    "def media(v):\n    s = 0\n    for x in v:\n        s += x\n    return s / len(v)"
+   ]
+  },
+  {
+   "id": "V8",
+   "modulo": "Vetores",
+   "conceito": "v_percorrer",
+   "titulo": "Dobrar sem alterar",
+   "enunciado": "Escreva dobra_todos(v): um NOVO vetor com cada valor dobrado. O vetor original não pode mudar.",
+   "funcao": "dobra_todos",
+   "codigo_inicial": null,
+   "solucao_referencia": "def dobra_todos(v):\n    r = []\n    for x in v:\n        r.append(x * 2)\n    return r",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ]
+     ],
+     "esperado": [
+      2,
+      4,
+      6
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       -1,
+       0
+      ]
+     ],
+     "esperado": [
+      -2,
+      0
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": "v = [1, 2]\nf(v)\nok = (v == [1, 2])",
+   "erro_comum": "achar que 'x = x*2' dentro do for altera a lista; alterar o vetor de entrada sem querer",
+   "mutantes_de_validacao": [
+    "def dobra_todos(v):\n    for i in range(len(v)):\n        v[i] = v[i] * 2\n    return v",
+    "def dobra_todos(v):\n    for x in v:\n        x = x * 2\n    return v"
+   ]
+  },
+  {
+   "id": "V9",
+   "modulo": "Vetores",
+   "conceito": "v_slice",
+   "titulo": "Três primeiros",
+   "enunciado": "Escreva tres_primeiros(v): os 3 primeiros elementos (ou todos, se houver menos de 3), usando fatiamento.",
+   "funcao": "tres_primeiros",
+   "codigo_inicial": null,
+   "solucao_referencia": "def tres_primeiros(v):\n    return v[:3]",
+   "testes": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3,
+       4
+      ]
+     ],
+     "esperado": [
+      1,
+      2,
+      3
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1
+      ]
+     ],
+     "esperado": [
+      1
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      []
+     ],
+     "esperado": [],
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       9,
+       8,
+       7
+      ]
+     ],
+     "esperado": [
+      9,
+      8,
+      7
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "limite final da fatia é exclusivo",
+   "mutantes_de_validacao": [
+    "def tres_primeiros(v):\n    return v[:2]",
+    "def tres_primeiros(v):\n    return v[1:4]"
+   ]
+  },
+  {
+   "id": "V10",
+   "modulo": "Vetores",
+   "conceito": "v_erros",
+   "titulo": "Último seguro",
+   "enunciado": "Escreva ultimo_seguro(v): o último elemento, ou None se o vetor for vazio.",
+   "funcao": "ultimo_seguro",
+   "codigo_inicial": null,
+   "solucao_referencia": "def ultimo_seguro(v):\n    if len(v) == 0:\n        return None\n    return v[len(v) - 1]",
+   "testes": [
+    {
+     "args": [
+      []
+     ],
+     "esperado": null,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       1,
+       2
+      ]
+     ],
+     "esperado": 2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       8
+      ]
+     ],
+     "esperado": 8,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "acessar índice sem checar se o vetor está vazio (IndexError)",
+   "mutantes_de_validacao": [
+    "def ultimo_seguro(v):\n    return v[-1]",
+    "def ultimo_seguro(v):\n    if len(v) == 0:\n        return None\n    return v[0]"
+   ]
+  },
+  {
+   "id": "M1",
+   "modulo": "Matrizes",
+   "conceito": "m_percorrer",
+   "titulo": "Soma da matriz",
+   "enunciado": "Escreva soma_matriz(m), a soma de todos os elementos.",
+   "funcao": "soma_matriz",
+   "codigo_inicial": null,
+   "solucao_referencia": "def soma_matriz(m):\n    total = 0\n    for linha in m:\n        for x in linha:\n            total += x\n    return total",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": 10,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ]
+      ]
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": 21,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "olhar só a primeira linha; zerar o acumulador dentro do laço externo",
+   "mutantes_de_validacao": [
+    "def soma_matriz(m):\n    total = 0\n    for x in m[0]:\n        total += x\n    return total",
+    "def soma_matriz(m):\n    total = 0\n    for linha in m:\n        total = 0\n        for x in linha:\n            total += x\n    return total"
+   ]
+  },
+  {
+   "id": "M2",
+   "modulo": "Matrizes",
+   "conceito": "m_somas",
+   "titulo": "Soma de cada linha",
+   "enunciado": "Escreva soma_linhas(m): uma lista com a soma de cada linha.",
+   "funcao": "soma_linhas",
+   "codigo_inicial": null,
+   "solucao_referencia": "def soma_linhas(m):\n    r = []\n    for linha in m:\n        s = 0\n        for x in linha:\n            s += x\n        r.append(s)\n    return r",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      3,
+      7
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      6,
+      15
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "acumulador fora do laço da linha (acumula entre linhas); confundir linhas com colunas",
+   "mutantes_de_validacao": [
+    "def soma_linhas(m):\n    r = []\n    s = 0\n    for linha in m:\n        for x in linha:\n            s += x\n        r.append(s)\n    return r",
+    "def soma_linhas(m):\n    r = []\n    for j in range(len(m[0])):\n        s = 0\n        for i in range(len(m)):\n            s += m[i][j]\n        r.append(s)\n    return r"
+   ]
+  },
+  {
+   "id": "M3",
+   "modulo": "Matrizes",
+   "conceito": "m_somas",
+   "titulo": "Soma de cada coluna",
+   "enunciado": "Escreva soma_colunas(m): uma lista com a soma de cada coluna (matriz não vazia, pode não ser quadrada).",
+   "funcao": "soma_colunas",
+   "codigo_inicial": null,
+   "solucao_referencia": "def soma_colunas(m):\n    r = [0] * len(m[0])\n    for linha in m:\n        for j in range(len(linha)):\n            r[j] += linha[j]\n    return r",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      4,
+      6
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      5,
+      7,
+      9
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      5
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "usar len(m) (linhas) no lugar de len(m[0]) (colunas); só funciona em matriz quadrada",
+   "mutantes_de_validacao": [
+    "def soma_colunas(m):\n    r = [0] * len(m)\n    for linha in m:\n        for j in range(len(linha)):\n            r[j] += linha[j]\n    return r",
+    "def soma_colunas(m):\n    r = []\n    for linha in m:\n        s = 0\n        for x in linha:\n            s += x\n        r.append(s)\n    return r"
+   ]
+  },
+  {
+   "id": "M4",
+   "modulo": "Matrizes",
+   "conceito": "m_diag",
+   "titulo": "Diagonal principal",
+   "enunciado": "Escreva diagonal_principal(m) para matriz quadrada: lista com m[0][0], m[1][1], ...",
+   "funcao": "diagonal_principal",
+   "codigo_inicial": null,
+   "solucao_referencia": "def diagonal_principal(m):\n    r = []\n    for i in range(len(m)):\n        r.append(m[i][i])\n    return r",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      1,
+      4
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ],
+       [
+        7,
+        8,
+        9
+       ]
+      ]
+     ],
+     "esperado": [
+      1,
+      5,
+      9
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        7
+       ]
+      ]
+     ],
+     "esperado": [
+      7
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "confundir diagonal principal com secundária; off-by-one no limite",
+   "mutantes_de_validacao": [
+    "def diagonal_principal(m):\n    r = []\n    for i in range(len(m)):\n        r.append(m[i][len(m) - 1 - i])\n    return r",
+    "def diagonal_principal(m):\n    r = []\n    for i in range(len(m) - 1):\n        r.append(m[i][i])\n    return r"
+   ]
+  },
+  {
+   "id": "M5",
+   "modulo": "Matrizes",
+   "conceito": "m_transp",
+   "titulo": "Transposta",
+   "enunciado": "Escreva transposta(m): a matriz transposta (linhas viram colunas). Matriz não vazia.",
+   "funcao": "transposta",
+   "codigo_inicial": null,
+   "solucao_referencia": "def transposta(m):\n    t = []\n    for j in range(len(m[0])):\n        linha = []\n        for i in range(len(m)):\n            linha.append(m[i][j])\n        t.append(linha)\n    return t",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        4,
+        5,
+        6
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       6
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        5
+       ]
+      ]
+     ],
+     "esperado": [
+      [
+       5
+      ]
+     ],
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "trocar os limites de linhas e colunas (IndexError em matriz não quadrada)",
+   "mutantes_de_validacao": [
+    "def transposta(m):\n    t = []\n    for j in range(len(m)):\n        linha = []\n        for i in range(len(m[0])):\n            linha.append(m[i][j])\n        t.append(linha)\n    return t",
+    "def transposta(m):\n    return m"
+   ]
+  },
+  {
+   "id": "M6",
+   "modulo": "Matrizes",
+   "conceito": "m_criar",
+   "titulo": "Criar matriz (cuidado com cópias)",
+   "enunciado": "Escreva cria_matriz(n, m, valor): matriz n x m preenchida com valor. Alterar uma célula não pode afetar outras linhas.",
+   "funcao": "cria_matriz",
+   "codigo_inicial": null,
+   "solucao_referencia": "def cria_matriz(n, m, valor):\n    r = []\n    for i in range(n):\n        linha = []\n        for j in range(m):\n            linha.append(valor)\n        r.append(linha)\n    return r",
+   "testes": [
+    {
+     "args": [
+      2,
+      3,
+      0
+     ],
+     "esperado": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      1,
+      1,
+      7
+     ],
+     "esperado": [
+      [
+       7
+      ]
+     ],
+     "visivel": true
+    },
+    {
+     "args": [
+      0,
+      3,
+      1
+     ],
+     "esperado": [],
+     "visivel": false
+    }
+   ],
+   "teste_extra": "r = f(2, 2, 0)\nr[0][0] = 9\nok = (r[1][0] == 0)",
+   "erro_comum": "[[v]*m]*n repete a MESMA linha (aliasing); trocar n e m",
+   "mutantes_de_validacao": [
+    "def cria_matriz(n, m, valor):\n    return [[valor] * m] * n",
+    "def cria_matriz(n, m, valor):\n    r = []\n    for i in range(m):\n        linha = []\n        for j in range(n):\n            linha.append(valor)\n        r.append(linha)\n    return r"
+   ]
+  },
+  {
+   "id": "M7",
+   "modulo": "Matrizes",
+   "conceito": "m_busca",
+   "titulo": "Contar valor na matriz",
+   "enunciado": "Escreva conta_valor(m, x): quantas vezes x aparece na matriz.",
+   "funcao": "conta_valor",
+   "codigo_inicial": null,
+   "solucao_referencia": "def conta_valor(m, x):\n    c = 0\n    for linha in m:\n        for y in linha:\n            if y == x:\n                c += 1\n    return c",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ]
+      ],
+      2
+     ],
+     "esperado": 2,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        0
+       ]
+      ],
+      1
+     ],
+     "esperado": 0,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      1
+     ],
+     "esperado": 4,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "contar linhas que contêm x em vez de ocorrências; olhar só a primeira linha",
+   "mutantes_de_validacao": [
+    "def conta_valor(m, x):\n    c = 0\n    for y in m[0]:\n        if y == x:\n            c += 1\n    return c",
+    "def conta_valor(m, x):\n    c = 0\n    for linha in m:\n        if x in linha:\n            c += 1\n    return c"
+   ]
+  },
+  {
+   "id": "M8",
+   "modulo": "Matrizes",
+   "conceito": "m_acessar",
+   "titulo": "Acesso seguro m[i][j]",
+   "enunciado": "Escreva elemento(m, i, j): m[i][j] se (i, j) estiver dentro da matriz, senão None. Índices negativos contam como fora.",
+   "funcao": "elemento",
+   "codigo_inicial": null,
+   "solucao_referencia": "def elemento(m, i, j):\n    if i < 0 or j < 0 or i >= len(m) or j >= len(m[0]):\n        return None\n    return m[i][j]",
+   "testes": [
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1,
+      0
+     ],
+     "esperado": 3,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      2,
+      0
+     ],
+     "esperado": null,
+     "visivel": true
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      0,
+      2
+     ],
+     "esperado": null,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      -1,
+      0
+     ],
+     "esperado": null,
+     "visivel": false
+    },
+    {
+     "args": [
+      [
+       [
+        1,
+        2
+       ],
+       [
+        3,
+        4
+       ]
+      ],
+      1,
+      1
+     ],
+     "esperado": 4,
+     "visivel": false
+    }
+   ],
+   "teste_extra": null,
+   "erro_comum": "não checar limites (IndexError); índice negativo 'funciona' em Python e esconde o erro",
+   "mutantes_de_validacao": [
+    "def elemento(m, i, j):\n    return m[i][j]",
+    "def elemento(m, i, j):\n    if i >= len(m) or j >= len(m[0]):\n        return None\n    return m[i][j]"
+   ]
+  }
+ ],
+ "observacao_testes": "visivel=true: aparece na aba Testcase e roda no Run; visivel=false: oculto, roda só no Submit."
+}
