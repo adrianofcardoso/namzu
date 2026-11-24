@@ -10,6 +10,8 @@ export type Modal = null | { tipo: "nova" } | { tipo: "excluir"; id: string };
 type Ctx = {
   conversas: Conversa[];
   ativa: Conversa | null;
+  /** Id da última pergunta enviada nesta sessão: é a única que a tela anima. */
+  ultima: string | null;
   abrir: (id: string | null) => void;
   /** Cria uma conversa (opcionalmente já com a primeira pergunta) e a deixa ativa. */
   criar: (o: { titulo?: string; assunto?: string }) => void;
@@ -30,6 +32,7 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 export function ConversasProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const [conversas, setConversas] = useState<Conversa[]>([]);
   const [ativaId, setAtivaId] = useState<string | null>(null);
+  const [ultima, setUltima] = useState<string | null>(null);
   const [pronto, setPronto] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
 
@@ -47,14 +50,17 @@ export function ConversasProvider({ userId, children }: { userId: string; childr
     const agora = Date.now();
     const alvo = acharConceito(q);
     const alvoId = id && conversas.some((c) => c.id === id) ? id : novoId();
-    setConversas((p) => adicionar(p.some((c) => c.id === alvoId) ? p : criar(p, alvoId, agora), alvoId, { id: novoId(), q, alvo, em: agora }, agora));
+    const msgId = novoId();
+    setConversas((p) => adicionar(p.some((c) => c.id === alvoId) ? p : criar(p, alvoId, agora), alvoId, { id: msgId, q, alvo, em: agora }, agora));
     setAtivaId(alvoId);
+    setUltima(msgId);
     registrar(q, alvo);
   }, [conversas]);
 
   const valor = useMemo<Ctx>(() => ({
     conversas,
     ativa: conversas.find((c) => c.id === ativaId) ?? null,
+    ultima,
     abrir: setAtivaId,
     criar: ({ titulo, assunto }) => {
       const id = novoId();
@@ -68,7 +74,7 @@ export function ConversasProvider({ userId, children }: { userId: string; childr
     pedirNova: () => setModal({ tipo: "nova" }),
     pedirExcluir: (id) => setModal({ tipo: "excluir", id }),
     fecharModal: () => setModal(null),
-  }), [conversas, ativaId, modal, enviarPara]);
+  }), [conversas, ativaId, ultima, modal, enviarPara]);
 
   return <ConversasCtx.Provider value={valor}>{children}</ConversasCtx.Provider>;
 }

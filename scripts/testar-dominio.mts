@@ -10,6 +10,7 @@ import { extrairTags, ligarConceitos } from "../src/domain/notas";
 import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/application/registrarTentativa";
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
+import { montarResposta, textoPlano, totalCaracteres } from "../src/domain/resposta";
 import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
 
 let n = 0;
@@ -115,5 +116,22 @@ await t("conversas: título, ordem por recência, exclusão e limite", () => {
   for (let i = 0; i < MAX_CONVERSAS + 5; i++) muitas = criarConversa(muitas, `c${i}`, agora + i);
   assert.equal(muitas.length, MAX_CONVERSAS);
   assert.equal(muitas[0].id, `c${MAX_CONVERSAS + 4}`);
+});
+await t("resposta do tutor: blocos para streaming", () => {
+  const vazio = montarResposta(null, new Set());
+  assert.equal(vazio.length, 1);
+  assert.ok(vazio[0].tipo === "p" && vazio[0].texto.includes("vetores"));
+  const plano = montarResposta("m_basico", new Set());
+  const passos = plano.filter((b) => b.tipo === "passo");
+  assert.ok(passos.length >= 2);
+  assert.deepEqual(passos.map((b) => b.tipo === "passo" && b.alvo), passos.map((_, i) => i === passos.length - 1));
+  const acao = plano[plano.length - 1];
+  assert.ok(acao.tipo === "acao" && acao.href === `/aula/${(passos[0] as { id: string }).id}`);
+  const dominado = montarResposta("v_basico", new Set(["v_basico"]));
+  assert.ok(!dominado.some((b) => b.tipo === "passo"));
+  const fim = dominado[dominado.length - 1];
+  assert.ok(fim.tipo === "acao" && fim.rotulo === "Revisar a aula" && fim.href === "/aula/v_basico");
+  assert.equal(totalCaracteres(plano), plano.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : b.tipo === "passo" ? b.nome.length : 0), 0));
+  assert.ok(textoPlano(plano).includes("Plano de estudo"));
 });
 console.log(`${n} grupos de testes de domínio e casos de uso passaram`);
