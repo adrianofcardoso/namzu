@@ -29,7 +29,13 @@ export default function Inicio() {
   // Acompanha o fim do texto enquanto ele cresce, a menos que a pessoa tenha rolado para cima.
   const seguir = () => {
     const rolagem = fim.current?.closest(".miolo") as HTMLElement | null;
-    if (rolagem && rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight < 220) rolagem.scrollTop = rolagem.scrollHeight;
+    if (rolagem && rolagem.scrollHeight > rolagem.clientHeight + 1) {
+      if (rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight < 220) rolagem.scrollTop = rolagem.scrollHeight;
+      return;
+    }
+    // Celular: quem rola é a página inteira.
+    const d = document.documentElement;
+    if (d.scrollHeight - window.scrollY - window.innerHeight < 220) window.scrollTo(0, d.scrollHeight);
   };
 
   // O campo cresce com o texto, até um limite.
@@ -91,7 +97,7 @@ export default function Inicio() {
             <Resposta alvo={m.alvo} estados={estados} animar={m.id === animando} aoCrescer={seguir} aoConcluir={(t) => { setAnuncio(t); terminar(m.id); }} />
           </article>
         ))}
-        <div ref={fim} />
+        <div ref={fim} className="fim" />
       </div>
       <p className="so-leitor" role="status" aria-live="polite">{anuncio}</p>
       <div className="dock">{composer}</div>
