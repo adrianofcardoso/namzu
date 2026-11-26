@@ -25,8 +25,8 @@ h1,h2{font-family:var(--serif);font-weight:600;text-wrap:balance}h1{font-size:cl
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}.stat small{display:block;color:var(--mute);font-size:12px}.stat b{font-size:20px}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;margin:0 6px 4px 0;background:var(--bg)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.lista a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;text-decoration:none;color:var(--ink);background:var(--bg)}
-.lista a:hover{border-color:var(--acc)}
+.lista a,.lista button{width:100%;text-align:left;font:inherit;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.lista a:hover,.lista button:hover{border-color:var(--acc)}
 .ponto{border-left:3px solid var(--acc);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:0 10px 10px 0;animation:in .25s}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ponto{animation:none}}
@@ -191,3 +191,25 @@ dialog.modal{max-height:calc(100dvh - 32px);overflow:auto}
 }
 .barras{overflow-x:auto}
 @media(max-width:480px){.barras{gap:3px}.barra{min-width:16px}.barra span{font-size:9px}}
+
+/* ================= conversa guiada: split com exercícios, atalhos e animações dentro da resposta ================= */
+.wrap.largo{max-width:none}
+.split{display:flex;justify-content:center;gap:20px;align-items:flex-start}
+.split>.chat{flex:1 1 780px;max-width:780px;min-width:0;margin:0}
+.sugestoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.resp .sub{font:600 18px/1.35 var(--ui)}
+.anim-bloco{min-width:0}
+:root{--painel-w:clamp(440px,40vw,640px)}
+.painel-ex{container-type:inline-size;position:fixed;top:0;right:0;bottom:0;width:var(--painel-w);z-index:6;overflow:auto;border-left:1px solid var(--line);background:var(--bg);padding:14px 16px 20px}
+.painel-ex>header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.painel-ex>header h2{margin:0}
+.ex-abas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ex-abas button{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);font-size:14px}
+.ex-abas button[aria-selected="true"]{border-color:var(--ink);background:var(--sel);font-weight:600}
+.painel-ex .prat{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1281px){body:has(.painel-ex) .miolo{padding-right:var(--painel-w)}}
+@container (min-width:700px){.painel-ex .prat{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+@media(max-width:1280px){
+  .painel-ex{width:min(720px,100vw);z-index:40;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--ink) 40%,transparent);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  body:has(.painel-ex){overflow:hidden}
+}

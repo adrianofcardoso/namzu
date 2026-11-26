@@ -1,6 +1,17 @@
 /** Conversas do tutor: regras puras (sem React, sem navegador). O armazenamento fica em infra/conversasRepo.ts. */
 
-export type Mensagem = { id: string; q: string; alvo: string | null; em: number };
+/** O que o namzu responde, em forma compacta. O texto e as animações são remontados a partir da aula curada, então a resposta é sempre consistente com o conteúdo. */
+export type Resp =
+  | { tipo: "nada" }
+  | { tipo: "ajuda" }
+  | { tipo: "intro"; c: string; meta?: string }
+  | { tipo: "secao"; c: string; i: number }
+  | { tipo: "anim"; c: string; i: number }
+  | { tipo: "erros"; c: string }
+  | { tipo: "exerc"; c: string }
+  | { tipo: "fim"; c: string };
+/** Uma troca: o que a pessoa disse (q) e o que o namzu respondeu (r). */
+export type Mensagem = { id: string; q: string; em: number; r: Resp };
 export type Conversa = { id: string; titulo: string | null; criada: number; atualizada: number; msgs: Mensagem[] };
 export type Grupo = { rotulo: string; itens: Conversa[] };
 
@@ -44,4 +55,24 @@ export function agrupar(cs: Conversa[], agora: number): Grupo[] {
   ];
   const ord = ordenar(cs);
   return faixas.map((f) => ({ rotulo: f.rotulo, itens: ord.filter((c) => f.ok(c.atualizada)) })).filter((g) => g.itens.length > 0);
+}
+
+/** Aceita mensagens salvas por versões anteriores ({ q, alvo }) e descarta o que não tem forma de mensagem. */
+export function migrarMensagem(m: unknown): Mensagem | null {
+  const x = m as { id?: unknown; q?: unknown; em?: unknown; r?: Resp; alvo?: string | null } | null;
+  if (!x || typeof x.id !== "string" || typeof x.q !== "string") return null;
+  const em = typeof x.em === "number" ? x.em : 0;
+  if (x.r && typeof x.r === "object" && "tipo" in x.r) return { id: x.id, q: x.q, em, r: x.r };
+  return { id: x.id, q: x.q, em, r: x.alvo ? { tipo: "intro", c: x.alvo } : { tipo: "nada" } };
+}
+
+/** Conversa onde o assunto foi explicado: prefere onde ele foi introduzido; entre iguais, a mais recente. */
+export function conversaDoConceito(cs: Conversa[], id: string): string | null {
+  let melhor: Conversa | null = null, melhorIntro = false;
+  for (const c of ordenar(cs)) {
+    if (!c.msgs.some((m) => "c" in m.r && m.r.c === id)) continue;
+    const intro = c.msgs.some((m) => m.r.tipo === "intro" && m.r.c === id);
+    if (!melhor || (intro && !melhorIntro)) { melhor = c; melhorIntro = intro; }
+  }
+  return melhor?.id ?? null;
 }

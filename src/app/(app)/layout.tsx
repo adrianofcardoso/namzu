@@ -39,7 +39,7 @@ function Casca({ children }: { children: React.ReactNode }) {
           {!aberto && <button type="button" className="ibtn" aria-label="Abrir menu" aria-controls="menu-lateral" aria-expanded={false} onClick={() => mudar(true)}><IcPainel /></button>}
           {noChat && <><h2 className="topo-titulo">{tituloDe(ativa!)}</h2><button type="button" className="ibtn" aria-label="Excluir esta conversa" onClick={() => pedirExcluir(ativa!.id)}><IcLixo /></button></>}
         </header>
-        <main className="wrap">{children}</main>
+        <main className={rota.startsWith("/inicio") ? "wrap largo" : "wrap"}>{children}</main>
       </div>
       <ModaisConversa />
     </div>
