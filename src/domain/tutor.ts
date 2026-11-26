@@ -34,6 +34,9 @@ export function foco(msgs: Mensagem[]): Foco | null {
     if (r.tipo === "intro") { v.secoes.add(0); meta = r.meta; }
     if (r.tipo === "secao") v.secoes.add(r.i);
     if (r.tipo === "anim") v.anims.add(r.i);
+    // A animação de uma seção aparece junto com ela, então já conta como vista.
+    const daSecao = conceitoPorId(r.c)?.secoes[r.tipo === "intro" ? 0 : r.tipo === "secao" ? r.i : -1]?.anim;
+    if (typeof daSecao === "number") v.anims.add(daSecao);
   }
   return atual && ultima ? { c: atual, visto: vistos.get(atual)!, ultima, meta } : null;
 }
@@ -97,11 +100,8 @@ export function sugestoes(msgs: Mensagem[], adquiridos: Set<string>): Sugestao[]
   const u = f.ultima;
   if (sec) out.push({ rotulo: `Continuar: ${sec.titulo}`, q: "Continuar", r: { tipo: "secao", c: f.c, i } });
   else if (u.tipo !== "fim") out.push({ rotulo: "Fechar esta aula", q: "Fechar esta aula", r: { tipo: "fim", c: f.c } });
-  const anims = animacoesDoConceito(f.c);
-  const vistaAgora = u.tipo === "intro" ? 0 : u.tipo === "secao" ? u.i : -1;
-  const daSecao = vistaAgora >= 0 ? c.secoes[vistaAgora]?.anim ?? null : null;
-  const idx = daSecao !== null && !f.visto.anims.has(daSecao) ? daSecao : anims.findIndex((_, k) => !f.visto.anims.has(k));
-  if (idx >= 0) out.push({ rotulo: idx === daSecao ? "Ver isso rodando" : "Ver animado", q: "Mostrar animado", r: { tipo: "anim", c: f.c, i: idx } });
+  // As animações vêm junto de cada seção. Só ao terminar a aula se oferece rever.
+  if (!sec && animacoesDoConceito(f.c).length > 0) out.push({ rotulo: "Rever a animação", q: "Mostrar animado", r: { tipo: "anim", c: f.c, i: 0 } });
   out.push({ rotulo: "Fazer exercícios", q: "Fazer exercícios", r: { tipo: "exerc", c: f.c } });
   const prox = !sec || u.tipo === "anim" || u.tipo === "fim" ? proximoTopico(f.c, adquiridos, f.meta) : null;
   if (prox) out.push({ rotulo: `Próximo tópico: ${conceitoPorId(prox)?.nome}`, q: "Próximo tópico", r: comecarConceito(prox, new Set(adquiridos).add(f.c)) });
