@@ -1,33 +1,61 @@
-import { conceitoPorId } from "@/content";
-import { caminho } from "./busca";
+import { animacoesDoConceito, conceitoPorId, type Conceito } from "@/content";
+import type { Resp } from "./conversas";
 
-/** Resposta do tutor como lista de blocos. Sem LLM: o texto vem da aula curada, então a mesma pergunta dá a mesma resposta. */
+/** Resposta do tutor como lista de blocos. Sem LLM: o texto vem da aula curada, então a mesma resposta sai sempre igual. */
 export type Bloco =
-  | { tipo: "p"; texto: string; forte?: boolean }
-  | { tipo: "passo"; id: string; nome: string; alvo: boolean }
-  | { tipo: "acao"; href: string; rotulo: string };
+  | { tipo: "p"; texto: string; forte?: boolean; sub?: boolean }
+  | { tipo: "anim"; c: string; i: number }
+  | { tipo: "botao"; c: string; rotulo: string };
 
 const SEM_ASSUNTO = "Ainda não tenho esse assunto. Neste primeiro MVP eu cubro vetores e matrizes e seus fundamentos. Tente “vetores”, “percorrer um vetor”, “matrizes” ou “transposta”.";
+const AJUDA = "Não consegui ligar isso a um tópico do conteúdo. Posso continuar a explicação, mostrar uma animação, abrir exercícios ou começar outro assunto, como vetores e matrizes.";
 
-export function montarResposta(alvo: string | null, adquiridos: Set<string>): Bloco[] {
-  const c = alvo ? conceitoPorId(alvo) : undefined;
-  if (!alvo || !c) return [{ tipo: "p", texto: SEM_ASSUNTO }];
-  const cam = caminho(alvo, adquiridos);
-  const blocos: Bloco[] = [{ tipo: "p", forte: true, texto: `Plano de estudo: ${c.nome}` }];
-  const explicacao = c.secoes[0]?.texto[0];
-  if (explicacao) blocos.push({ tipo: "p", texto: explicacao });
-  if (c.erros[0]) blocos.push({ tipo: "p", texto: `Erro comum: ${c.erros[0]}` });
-  if (cam.length === 0) {
-    blocos.push({ tipo: "p", texto: "Você já domina este assunto." }, { tipo: "acao", href: `/aula/${alvo}`, rotulo: "Revisar a aula" });
-    return blocos;
-  }
-  blocos.push({ tipo: "p", texto: cam.length > 1 ? "Para chegar lá, o caminho é:" : "Este é o próximo passo:" });
-  for (const id of cam) blocos.push({ tipo: "passo", id, nome: conceitoPorId(id)?.nome ?? id, alvo: id === alvo });
-  blocos.push({ tipo: "acao", href: `/aula/${cam[0]}`, rotulo: `Começar: ${conceitoPorId(cam[0])?.nome ?? cam[0]}` });
-  return blocos;
+const p = (texto: string): Bloco => ({ tipo: "p", texto });
+const forte = (texto: string): Bloco => ({ tipo: "p", texto, forte: true });
+const sub = (texto: string): Bloco => ({ tipo: "p", texto, sub: true });
+
+function pergunta(c: Conceito, i: number): string {
+  const prox = c.secoes[i + 1];
+  return prox
+    ? `Posso continuar com “${prox.titulo}”? Se preferir, peça para ver isso animado, vá direto aos exercícios ou pergunte o que quiser sobre ${c.nome.toLowerCase()}.`
+    : `Essa foi a última parte de “${c.nome}”. Quer ver animado, fazer os exercícios ou fechar esta aula?`;
 }
 
-/** Quantos caracteres a animação precisa revelar (a ação final não conta: ela aparece quando o texto termina). */
-export const totalCaracteres = (bs: Bloco[]): number => bs.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : b.tipo === "passo" ? b.nome.length : 0), 0);
+export function montarResposta(r: Resp): Bloco[] {
+  if (r.tipo === "nada") return [p(SEM_ASSUNTO)];
+  if (r.tipo === "ajuda") return [p(AJUDA)];
+  const c = conceitoPorId(r.c);
+  if (!c) return [p(AJUDA)];
+  switch (r.tipo) {
+    case "intro": {
+      const s = c.secoes[0], meta = r.meta && r.meta !== r.c ? conceitoPorId(r.meta) : undefined;
+      return [
+        ...(meta ? [p(`Para chegar em “${meta.nome}”, primeiro vamos entender “${c.nome}”.`)] : []),
+        forte(c.nome), sub(s.titulo), ...s.texto.map(p), p(pergunta(c, 0)),
+      ];
+    }
+    case "secao": {
+      const s = c.secoes[r.i];
+      return s ? [forte(s.titulo), ...s.texto.map(p), p(pergunta(c, r.i))] : [p(AJUDA)];
+    }
+    case "anim": {
+      const a = animacoesDoConceito(r.c)[r.i];
+      if (!a) return [p(AJUDA)];
+      return [p(`Veja isso rodando: ${a.titulo}.`), { tipo: "anim", c: r.c, i: r.i },
+        p("Use os botões para avançar passo a passo e acompanhar o que acontece na memória. Quando quiser, continuo a explicação ou sugiro o próximo tópico.")];
+    }
+    case "erros":
+      return [forte("Erros comuns"), ...c.erros.map((e) => p(`Erro comum: ${e}`))];
+    case "exerc":
+      return [p(`Abri os exercícios de “${c.nome}” no painel ao lado. Resolva com Check e Submit; quando você dominar todos, o grafo libera os próximos assuntos.`),
+        { tipo: "botao", c: r.c, rotulo: "Abrir exercícios" }];
+    case "fim":
+      return [forte(`Terminamos “${c.nome}”`), ...c.erros.map((e) => p(`Erro comum: ${e}`)), p("Quer praticar agora ou seguir para o próximo tópico?")];
+  }
+}
 
-export const textoPlano = (bs: Bloco[]): string => bs.map((b) => (b.tipo === "p" ? b.texto : b.tipo === "passo" ? b.nome : b.rotulo)).join(" ");
+/** Caracteres que a animação precisa revelar; blocos sem texto (animação, botão) contam 1 para aparecerem em ordem. */
+export const totalCaracteres = (bs: Bloco[]): number => bs.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : 1), 0);
+
+export const textoPlano = (bs: Bloco[]): string =>
+  bs.map((b) => (b.tipo === "p" ? b.texto : b.tipo === "anim" ? "Animação passo a passo." : b.rotulo)).join(" ");

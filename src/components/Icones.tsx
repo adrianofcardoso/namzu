@@ -19,3 +19,4 @@ export const IcNotas = () => <Svg><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 
 export const IcFeedback = () => <Svg><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></Svg>;
 export const IcProfessor = () => <Svg><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></Svg>;
 export const IcParar = () => <Svg><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></Svg>;
+export const IcGrafo = () => <Svg><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="12" cy="18" r="2.5" /><path d="m8.4 6.5 7.2 1" /><path d="m7.3 8.2 3.5 7.6" /><path d="m16.9 10.3-3.5 5.6" /></Svg>;

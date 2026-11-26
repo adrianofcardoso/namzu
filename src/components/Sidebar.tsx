@@ -6,7 +6,7 @@ import { supabase } from "@/infra/supabase/client";
 import { useConversas } from "@/lib/conversas";
 import { ehStaff, useSessao } from "@/lib/sessao";
 import { useTema } from "@/lib/tema";
-import { IcFeedback, IcLixo, IcLua, IcMais, IcNotas, IcPainel, IcProfessor, IcSair, IcSol, IcTrilha } from "./Icones";
+import { IcFeedback, IcGrafo, IcLixo, IcLua, IcMais, IcNotas, IcPainel, IcProfessor, IcSair, IcSol, } from "./Icones";
 
 export function Sidebar({ aoNavegar, onFechar }: { aoNavegar: () => void; onFechar: () => void }) {
   const { perfil } = useSessao();
@@ -16,7 +16,7 @@ export function Sidebar({ aoNavegar, onFechar }: { aoNavegar: () => void; onFech
   const router = useRouter();
 
   const itens = [
-    { href: "/painel", rotulo: "Trilha", Icone: IcTrilha },
+    { href: "/grafo", rotulo: "Grafo", Icone: IcGrafo },
     { href: "/notas", rotulo: "Notas", Icone: IcNotas },
     { href: "/feedback", rotulo: "Feedback", Icone: IcFeedback },
     ...(ehStaff(perfil.papel) ? [{ href: "/admin", rotulo: "Painel do professor", Icone: IcProfessor }] : []),

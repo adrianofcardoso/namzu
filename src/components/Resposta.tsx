@@ -1,54 +1,49 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { EstadoConceito } from "@/domain/grafo";
+import { animacoesDoConceito } from "@/content";
+import type { Resp } from "@/domain/conversas";
 import { montarResposta, textoPlano, totalCaracteres, type Bloco } from "@/domain/resposta";
+import Tracer from "./Tracer";
 
 const CPS = 120;          // caracteres revelados por segundo
 const PENSANDO_MS = 650;  // pausa com os pontinhos antes do texto começar
 
 type Props = {
-  alvo: string | null;
-  estados: Map<string, EstadoConceito> | null;
+  r: Resp;
   animar: boolean;
   /** Chamado a cada quadro da animação, para a tela acompanhar o fim do texto. */
   aoCrescer: () => void;
   /** Chamado quando o texto termina (com o texto completo, para leitores de tela) e também ao final instantâneo. */
   aoConcluir: (texto: string) => void;
+  aoAbrirExercicios: (c: string) => void;
 };
 
 const Pensando = () => <div className="pensando" aria-hidden="true"><i /><i /><i /></div>;
 
-function renderizar(bs: Bloco[], n: number, total: number, fluindo: boolean): ReactNode[] {
+function renderizar(bs: Bloco[], n: number, fluindo: boolean, abrir: (c: string) => void): ReactNode[] {
   let resto = n;
   const out: ReactNode[] = [];
-  let itens: ReactNode[] = [];
   const cursor = <span className="cursor" aria-hidden="true" />;
-  const despejar = (k: number) => { if (itens.length) { out.push(<ol key={`l${k}`} className="trilha">{itens}</ol>); itens = []; } };
   for (let i = 0; i < bs.length; i++) {
     const b = bs[i];
-    if (b.tipo === "acao") {
-      despejar(i);
-      if (n >= total) out.push(<Link key={i} className="btn pri" href={b.href}>{b.rotulo}</Link>);
-      continue;
-    }
     if (resto <= 0) break;
-    const cheio = b.tipo === "p" ? b.texto : b.nome;
-    const txt = cheio.slice(0, resto);
-    resto -= cheio.length;
-    const ultimo = fluindo && resto <= 0;
     if (b.tipo === "p") {
-      despejar(i);
-      out.push(<p key={i} className={b.forte ? "forte" : undefined}>{txt}{ultimo && cursor}</p>);
+      const txt = b.texto.slice(0, resto);
+      resto -= b.texto.length;
+      out.push(<p key={i} className={b.forte ? "forte" : b.sub ? "sub" : undefined}>{txt}{fluindo && resto <= 0 && cursor}</p>);
+    } else if (b.tipo === "anim") {
+      const a = animacoesDoConceito(b.c)[b.i];
+      resto -= 1;
+      if (a) out.push(<div key={i} className="anim-bloco"><Tracer codigo={a.codigo} passos={a.passos} fluxo={a.fluxo} titulo={`Veja rodando: ${a.titulo}`} /></div>);
     } else {
-      itens.push(<li key={i} className={itens.length === 0 ? "cur" : ""}><Link href={`/aula/${b.id}`}>{txt}</Link>{b.alvo && txt.length === cheio.length && <span className="pill">seu alvo</span>}{ultimo && cursor}</li>);
+      resto -= 1;
+      out.push(<div key={i}><button type="button" className="btn pri" onClick={() => abrir(b.c)}>{b.rotulo}</button></div>);
     }
   }
-  despejar(bs.length);
   return out;
 }
 
-function Fluxo({ blocos, animar, aoCrescer, aoConcluir }: { blocos: Bloco[] } & Pick<Props, "animar" | "aoCrescer" | "aoConcluir">) {
+function Fluxo({ blocos, animar, aoCrescer, aoConcluir, aoAbrirExercicios }: { blocos: Bloco[] } & Pick<Props, "animar" | "aoCrescer" | "aoConcluir" | "aoAbrirExercicios">) {
   const total = totalCaracteres(blocos);
   const texto = textoPlano(blocos);
   const [n, setN] = useState(animar ? 0 : total);
@@ -76,11 +71,9 @@ function Fluxo({ blocos, animar, aoCrescer, aoConcluir }: { blocos: Bloco[] } & 
 
   if (pensando) return <Pensando />;
   // Enquanto o texto chega, ele fica oculto para leitores de tela; o texto inteiro é anunciado uma vez, no fim.
-  return <div className="resp" aria-hidden={animar ? true : undefined}>{renderizar(blocos, n, total, animar && n < total)}</div>;
+  return <div className="resp" aria-hidden={animar ? true : undefined}>{renderizar(blocos, n, animar && n < total, aoAbrirExercicios)}</div>;
 }
 
-export function Resposta({ alvo, estados, animar, aoCrescer, aoConcluir }: Props) {
-  if (alvo && !estados) return <Pensando />;
-  const adq = new Set(estados ? [...estados.entries()].filter(([, e]) => e === "adquirido").map(([id]) => id) : []);
-  return <Fluxo blocos={montarResposta(alvo, adq)} animar={animar} aoCrescer={aoCrescer} aoConcluir={aoConcluir} />;
+export function Resposta({ r, animar, aoCrescer, aoConcluir, aoAbrirExercicios }: Props) {
+  return <Fluxo blocos={montarResposta(r)} animar={animar} aoCrescer={aoCrescer} aoConcluir={aoConcluir} aoAbrirExercicios={aoAbrirExercicios} />;
 }
