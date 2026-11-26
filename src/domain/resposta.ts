@@ -14,6 +14,9 @@ const p = (texto: string): Bloco => ({ tipo: "p", texto });
 const forte = (texto: string): Bloco => ({ tipo: "p", texto, forte: true });
 const sub = (texto: string): Bloco => ({ tipo: "p", texto, sub: true });
 
+/** A animação da seção, quando existe, já vem junto do texto (em uma caixa que pode ser fechada). */
+const animDaSecao = (c: string, i: number | null): Bloco[] => (i === null ? [] : [{ tipo: "anim", c, i }]);
+
 function pergunta(c: Conceito, i: number): string {
   const prox = c.secoes[i + 1];
   return prox
@@ -31,12 +34,12 @@ export function montarResposta(r: Resp): Bloco[] {
       const s = c.secoes[0], meta = r.meta && r.meta !== r.c ? conceitoPorId(r.meta) : undefined;
       return [
         ...(meta ? [p(`Para chegar em “${meta.nome}”, primeiro vamos entender “${c.nome}”.`)] : []),
-        forte(c.nome), sub(s.titulo), ...s.texto.map(p), p(pergunta(c, 0)),
+        forte(c.nome), sub(s.titulo), ...s.texto.map(p), ...animDaSecao(r.c, s.anim), p(pergunta(c, 0)),
       ];
     }
     case "secao": {
       const s = c.secoes[r.i];
-      return s ? [forte(s.titulo), ...s.texto.map(p), p(pergunta(c, r.i))] : [p(AJUDA)];
+      return s ? [forte(s.titulo), ...s.texto.map(p), ...animDaSecao(r.c, s.anim), p(pergunta(c, r.i))] : [p(AJUDA)];
     }
     case "anim": {
       const a = animacoesDoConceito(r.c)[r.i];
