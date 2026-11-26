@@ -150,7 +150,8 @@ dialog.modal::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
 .modal-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 @media (prefers-reduced-motion:reduce){.app,.side{transition:none}}
 /* resposta do namzu chegando aos poucos */
-.resp{display:grid;gap:14px;max-width:68ch;font-size:17px;line-height:1.7}
+.resp{display:grid;gap:14px;font-size:17px;line-height:1.7}
+.resp>p{max-width:68ch}
 .resp p{margin:0}
 .resp .forte{font:600 21px/1.3 var(--serif)}
 .resp .trilha{margin:0}
@@ -213,3 +214,12 @@ dialog.modal{max-height:calc(100dvh - 32px);overflow:auto}
   .painel-ex{width:min(720px,100vw);z-index:40;box-shadow:0 0 0 100vmax color-mix(in srgb,var(--ink) 40%,transparent);padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
   body:has(.painel-ex){overflow:hidden}
 }
+
+/* ================= caixa de animação dentro da resposta ================= */
+.anim-bloco{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px 14px 12px;min-width:0}
+.anim-topo{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.anim-rot{font:600 12px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.anim-bloco [hidden]{display:none}
+.entra{animation:entra .22s ease-out both}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.entra{animation:none}}

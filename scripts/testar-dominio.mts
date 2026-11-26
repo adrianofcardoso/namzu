@@ -11,6 +11,7 @@ import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/a
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
 import { montarResposta, textoPlano, totalCaracteres } from "../src/domain/resposta";
+import { cronograma, MAX_MS, MIN_MS } from "../src/lib/ritmo";
 import { comecarConceito, decidir, proximoTopico, sugestoes } from "../src/domain/tutor";
 import { conversaDoConceito, migrarMensagem, type Mensagem, type Resp } from "../src/domain/conversas";
 import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
@@ -148,16 +149,19 @@ await t("tutor: começa o assunto, pede pré-requisitos primeiro e avança passo
   assert.deepEqual(decidir("próximo tópico", comMeta, nada), { tipo: "intro", c: "m_basico" });
   assert.deepEqual(comecarConceito("m_basico", new Set(["v_basico"])), { tipo: "intro", c: "m_basico" });
 });
-await t("tutor: animações em ordem e atalhos de próximo passo", () => {
+await t("tutor: a animação vem com a seção; atalhos de próximo passo", () => {
   const nada = new Set<string>();
   const ms: Mensagem[] = [msg("a", { tipo: "intro", c: "v_basico" })];
-  const a0 = decidir("mostrar animado", ms, nada);
-  assert.deepEqual(a0, { tipo: "anim", c: "v_basico", i: 0 });
-  ms.push(msg("b", a0));
-  assert.deepEqual(decidir("mostrar animado", ms, nada), { tipo: "anim", c: "v_basico", i: 1 });
+  // a animação 0 já veio junto da introdução; pedir "animado" mostra a seguinte
+  const a1 = decidir("mostrar animado", ms, nada);
+  assert.deepEqual(a1, { tipo: "anim", c: "v_basico", i: 1 });
+  ms.push(msg("b", a1));
+  assert.deepEqual(decidir("mostrar animado", ms, nada), { tipo: "anim", c: "v_basico", i: 0 }, "depois de ver todas, recomeça");
   const rotulos = (m: Mensagem[]) => sugestoes(m, nada).map((s) => s.rotulo);
-  assert.ok(rotulos([msg("a", { tipo: "intro", c: "v_basico" })]).some((r) => r.startsWith("Continuar:")));
-  assert.ok(rotulos([msg("a", { tipo: "intro", c: "v_basico" })]).includes("Fazer exercícios"));
+  const inicio = rotulos([msg("a", { tipo: "intro", c: "v_basico" })]);
+  assert.ok(inicio.some((r) => r.startsWith("Continuar:")));
+  assert.ok(inicio.includes("Fazer exercícios"));
+  assert.ok(!inicio.some((r) => /animad|rodando|animação/i.test(r)), "não pede para animar: a caixa já está na resposta");
   assert.ok(rotulos(ms).some((r) => r.startsWith("Próximo tópico:")), "depois de uma animação sugere o próximo tópico");
   assert.equal(sugestoes([], nada).length, 4);
 });
@@ -167,6 +171,10 @@ await t("resposta do tutor: blocos remontados da aula curada", () => {
   assert.equal(intro[0].tipo === "p" && intro[0].forte, true);
   const comMeta = montarResposta({ tipo: "intro", c: "v_basico", meta: "m_basico" });
   assert.ok(comMeta[0].tipo === "p" && comMeta[0].texto.includes("O que é uma matriz"));
+  const intro0 = montarResposta({ tipo: "intro", c: "v_basico" });
+  const posAnim = intro0.findIndex((b) => b.tipo === "anim");
+  assert.ok(posAnim > 0 && posAnim < intro0.length - 1, "a animação vem antes da pergunta final");
+  assert.ok(!montarResposta({ tipo: "secao", c: "v_basico", i: 1 }).some((b) => b.tipo === "anim"), "seção sem animação não ganha caixa");
   const anim = montarResposta({ tipo: "anim", c: "v_basico", i: 0 });
   assert.ok(anim.some((b) => b.tipo === "anim"));
   const exerc = montarResposta({ tipo: "exerc", c: "v_basico" });
@@ -174,6 +182,19 @@ await t("resposta do tutor: blocos remontados da aula curada", () => {
   assert.equal(totalCaracteres(exerc), exerc.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : 1), 0));
   assert.ok(textoPlano(anim).includes("Animação"));
   assert.ok(montarResposta({ tipo: "secao", c: "v_basico", i: 99 })[0].tipo === "p");
+});
+await t("ritmo: cronograma monótono, mais lento que 120 cps e com teto", () => {
+  const bs = montarResposta({ tipo: "intro", c: "v_basico" });
+  const total = totalCaracteres(bs), cr = cronograma(bs);
+  assert.equal(cr.marcas[cr.marcas.length - 1].n, total);
+  assert.ok(cr.marcas.every((m, i, a) => i === 0 || (m.t >= a[i - 1].t && m.n >= a[i - 1].n)));
+  assert.ok(cr.fim > (total / 120) * 1000 * 1.5, "bem mais devagar que os 120 cps de antes");
+  assert.ok(cr.fim <= MAX_MS);
+  assert.deepEqual(cronograma(bs), cr, "mesma resposta, mesmo ritmo");
+  const longo = cronograma(Array.from({ length: 30 }, () => ({ tipo: "p" as const, texto: "Uma frase comprida para testar o teto de tempo da animação, com vírgulas e pausas." })));
+  assert.equal(longo.fim, MAX_MS);
+  const curto = cronograma([{ tipo: "p", texto: "Abri os exercícios ao lado." }]);
+  assert.ok(curto.fim >= MIN_MS, "respostas curtas não passam voando");
 });
 await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", () => {
   assert.deepEqual(migrarMensagem({ id: "1", q: "vetores", alvo: "v_basico", em: 5 }), { id: "1", q: "vetores", em: 5, r: { tipo: "intro", c: "v_basico" } });
