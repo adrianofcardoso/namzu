@@ -11,6 +11,8 @@ import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/a
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
 import { montarResposta, textoPlano, totalCaracteres } from "../src/domain/resposta";
+import { comecarConceito, decidir, proximoTopico, sugestoes } from "../src/domain/tutor";
+import { conversaDoConceito, migrarMensagem, type Mensagem, type Resp } from "../src/domain/conversas";
 import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
 
 let n = 0;
@@ -117,21 +119,71 @@ await t("conversas: título, ordem por recência, exclusão e limite", () => {
   assert.equal(muitas.length, MAX_CONVERSAS);
   assert.equal(muitas[0].id, `c${MAX_CONVERSAS + 4}`);
 });
-await t("resposta do tutor: blocos para streaming", () => {
-  const vazio = montarResposta(null, new Set());
-  assert.equal(vazio.length, 1);
-  assert.ok(vazio[0].tipo === "p" && vazio[0].texto.includes("vetores"));
-  const plano = montarResposta("m_basico", new Set());
-  const passos = plano.filter((b) => b.tipo === "passo");
-  assert.ok(passos.length >= 2);
-  assert.deepEqual(passos.map((b) => b.tipo === "passo" && b.alvo), passos.map((_, i) => i === passos.length - 1));
-  const acao = plano[plano.length - 1];
-  assert.ok(acao.tipo === "acao" && acao.href === `/aula/${(passos[0] as { id: string }).id}`);
-  const dominado = montarResposta("v_basico", new Set(["v_basico"]));
-  assert.ok(!dominado.some((b) => b.tipo === "passo"));
-  const fim = dominado[dominado.length - 1];
-  assert.ok(fim.tipo === "acao" && fim.rotulo === "Revisar a aula" && fim.href === "/aula/v_basico");
-  assert.equal(totalCaracteres(plano), plano.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : b.tipo === "passo" ? b.nome.length : 0), 0));
-  assert.ok(textoPlano(plano).includes("Plano de estudo"));
+const msg = (q: string, r: Resp): Mensagem => ({ id: q + Math.random(), q, em: 0, r });
+await t("tutor: começa o assunto, pede pré-requisitos primeiro e avança passo a passo", () => {
+  const nada = new Set<string>();
+  assert.deepEqual(decidir("quero aprender vetores", [], nada), { tipo: "intro", c: "v_basico" });
+  assert.deepEqual(decidir("quero aprender matrizes", [], nada), { tipo: "intro", c: "v_basico", meta: "m_basico" });
+  assert.deepEqual(decidir("quero aprender matrizes", [], new Set(["v_basico"])), { tipo: "intro", c: "m_basico" });
+  assert.deepEqual(decidir("blá blá", [], nada), { tipo: "nada" });
+  assert.deepEqual(decidir("sim", [], nada), { tipo: "ajuda" });
+  // "sim" avança uma seção por vez, sem pular, e depois fecha a aula
+  const ms: Mensagem[] = [msg("quero aprender vetores", { tipo: "intro", c: "v_basico" })];
+  for (const i of [1, 2, 3]) {
+    const r = decidir(i === 1 ? "sim" : "continuar", ms, nada);
+    assert.deepEqual(r, { tipo: "secao", c: "v_basico", i });
+    ms.push(msg("x", r));
+  }
+  assert.deepEqual(decidir("pode avançar", ms, nada), { tipo: "fim", c: "v_basico" });
+  // pedidos dentro do assunto em foco
+  assert.deepEqual(decidir("gere exercícios", ms, nada), { tipo: "exerc", c: "v_basico" });
+  assert.equal(decidir("me mostre como funciona um vetor de maneira animada", [], nada).tipo, "anim");
+  assert.deepEqual(decidir("próximo tópico", ms, new Set(["v_basico"])), { tipo: "intro", c: "v_percorrer" });
+  // assunto trancado: qualquer pedido começa pelo pré-requisito
+  assert.deepEqual(decidir("quero exercícios de matrizes", [], nada), { tipo: "intro", c: "v_basico", meta: "m_basico" });
+  assert.equal(proximoTopico("v_basico", new Set()), "v_percorrer");
+  // quem pediu matrizes e começou por vetores segue para matrizes, não para outro assunto
+  const comMeta: Mensagem[] = [msg("quero aprender matrizes", { tipo: "intro", c: "v_basico", meta: "m_basico" })];
+  assert.equal(proximoTopico("v_basico", nada, "m_basico"), "m_basico");
+  assert.deepEqual(decidir("próximo tópico", comMeta, nada), { tipo: "intro", c: "m_basico" });
+  assert.deepEqual(comecarConceito("m_basico", new Set(["v_basico"])), { tipo: "intro", c: "m_basico" });
+});
+await t("tutor: animações em ordem e atalhos de próximo passo", () => {
+  const nada = new Set<string>();
+  const ms: Mensagem[] = [msg("a", { tipo: "intro", c: "v_basico" })];
+  const a0 = decidir("mostrar animado", ms, nada);
+  assert.deepEqual(a0, { tipo: "anim", c: "v_basico", i: 0 });
+  ms.push(msg("b", a0));
+  assert.deepEqual(decidir("mostrar animado", ms, nada), { tipo: "anim", c: "v_basico", i: 1 });
+  const rotulos = (m: Mensagem[]) => sugestoes(m, nada).map((s) => s.rotulo);
+  assert.ok(rotulos([msg("a", { tipo: "intro", c: "v_basico" })]).some((r) => r.startsWith("Continuar:")));
+  assert.ok(rotulos([msg("a", { tipo: "intro", c: "v_basico" })]).includes("Fazer exercícios"));
+  assert.ok(rotulos(ms).some((r) => r.startsWith("Próximo tópico:")), "depois de uma animação sugere o próximo tópico");
+  assert.equal(sugestoes([], nada).length, 4);
+});
+await t("resposta do tutor: blocos remontados da aula curada", () => {
+  assert.ok(montarResposta({ tipo: "nada" })[0].tipo === "p");
+  const intro = montarResposta({ tipo: "intro", c: "m_basico", meta: "m_basico" });
+  assert.equal(intro[0].tipo === "p" && intro[0].forte, true);
+  const comMeta = montarResposta({ tipo: "intro", c: "v_basico", meta: "m_basico" });
+  assert.ok(comMeta[0].tipo === "p" && comMeta[0].texto.includes("O que é uma matriz"));
+  const anim = montarResposta({ tipo: "anim", c: "v_basico", i: 0 });
+  assert.ok(anim.some((b) => b.tipo === "anim"));
+  const exerc = montarResposta({ tipo: "exerc", c: "v_basico" });
+  assert.ok(exerc.some((b) => b.tipo === "botao"));
+  assert.equal(totalCaracteres(exerc), exerc.reduce((s, b) => s + (b.tipo === "p" ? b.texto.length : 1), 0));
+  assert.ok(textoPlano(anim).includes("Animação"));
+  assert.ok(montarResposta({ tipo: "secao", c: "v_basico", i: 99 })[0].tipo === "p");
+});
+await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", () => {
+  assert.deepEqual(migrarMensagem({ id: "1", q: "vetores", alvo: "v_basico", em: 5 }), { id: "1", q: "vetores", em: 5, r: { tipo: "intro", c: "v_basico" } });
+  assert.deepEqual(migrarMensagem({ id: "2", q: "x", alvo: null, em: 5 })?.r, { tipo: "nada" });
+  assert.equal(migrarMensagem({ q: "sem id" }), null);
+  const cs = [
+    { id: "a", titulo: null, criada: 1, atualizada: 5, msgs: [msg("x", { tipo: "anim", c: "v_basico", i: 0 })] },
+    { id: "b", titulo: null, criada: 2, atualizada: 3, msgs: [msg("y", { tipo: "intro", c: "v_basico" })] },
+  ];
+  assert.equal(conversaDoConceito(cs, "v_basico"), "b", "prefere onde o assunto foi introduzido");
+  assert.equal(conversaDoConceito(cs, "m_basico"), null);
 });
 console.log(`${n} grupos de testes de domínio e casos de uso passaram`);
