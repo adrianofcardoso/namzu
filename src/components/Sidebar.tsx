@@ -6,11 +6,12 @@ import { supabase } from "@/infra/supabase/client";
 import { useConversas } from "@/lib/conversas";
 import { ehStaff, useSessao } from "@/lib/sessao";
 import { useTema } from "@/lib/tema";
+import { LogoMarca } from "./Logo";
 import { IcFeedback, IcGrafo, IcLixo, IcLua, IcMais, IcNotas, IcPainel, IcProfessor, IcSair, IcSol, } from "./Icones";
 
 export function Sidebar({ aoNavegar, onFechar }: { aoNavegar: () => void; onFechar: () => void }) {
   const { perfil } = useSessao();
-  const { conversas, ativa, abrir, pedirNova, pedirExcluir } = useConversas();
+  const { conversas, ativa, abrir, novaConversa, pedirExcluir } = useConversas();
   const { tema, alternar } = useTema();
   const rota = usePathname();
   const router = useRouter();
@@ -27,11 +28,11 @@ export function Sidebar({ aoNavegar, onFechar }: { aoNavegar: () => void; onFech
   return (
     <div className="side-in">
       <div className="side-topo">
-        <Link href="/inicio" className="marca" aria-label="namzu, ir para o início" onClick={() => { abrir(null); aoNavegar(); }}>namzu</Link>
+        <Link href="/inicio" className="marca" aria-label="namzu, ir para o início" onClick={() => { novaConversa(); aoNavegar(); }}><LogoMarca /><span>namzu</span></Link>
         <button type="button" className="ibtn" aria-label="Recolher menu" onClick={onFechar}><IcPainel /></button>
       </div>
 
-      <button type="button" className="btn novo" onClick={() => { aoNavegar(); pedirNova(); }}><IcMais /> Nova conversa</button>
+      <button type="button" className="btn novo" onClick={() => { novaConversa(); aoNavegar(); router.push("/inicio"); }}><IcMais /> Nova conversa</button>
 
       <nav className="navs" aria-label="Seções">
         {itens.map(({ href, rotulo, Icone }) => (
