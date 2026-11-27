@@ -1,7 +1,8 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { IcLixo, IcPainel } from "@/components/Icones";
+import { LogoMarca } from "@/components/Logo";
 import { ModaisConversa } from "@/components/ModaisConversa";
 import { Sidebar } from "@/components/Sidebar";
 import { supabase } from "@/infra/supabase/client";
@@ -11,6 +12,18 @@ import { SessaoCtx, type Perfil } from "@/lib/sessao";
 import { useUso } from "@/lib/useUso";
 
 const CHAVE_MENU = "namzu:menu";
+const CHAVE_PERFIL = "namzu:perfil";
+type Sessao = { userId: string; perfil: Perfil };
+// useLayoutEffect no navegador (roda antes da primeira pintura); no servidor, useEffect (que não roda lá).
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** O que aparece enquanto a sessão confirma: a casca do app, sem texto de espera. */
+const Esqueleto = () => (
+  <div className="app esqueleto" aria-busy="true">
+    <aside className="side"><div className="side-in"><div className="side-topo"><span className="marca"><LogoMarca /><span>namzu</span></span></div></div></aside>
+    <div className="miolo"><main className="wrap largo" /></div>
+  </div>
+);
 const ehTela = () => typeof window !== "undefined" && matchMedia("(min-width: 901px)").matches;
 
 function Casca({ children }: { children: React.ReactNode }) {
@@ -48,23 +61,34 @@ function Casca({ children }: { children: React.ReactNode }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [s, setS] = useState<{ userId: string; perfil: Perfil } | null>(null);
+  const [s, setS] = useState<Sessao | null>(null);
   useUso(!!s);
+
+  // Nome, matrícula e papel da última sessão: a casca aparece na hora do reload, e o servidor confirma em seguida.
+  useIso(() => {
+    try {
+      const c = JSON.parse(localStorage.getItem(CHAVE_PERFIL) ?? "null") as Sessao | null;
+      if (c?.userId && c.perfil) setS(c);
+    } catch { /* cache ilegível: espera a confirmação */ }
+  }, []);
 
   useEffect(() => {
     const cli = supabase();
+    const sair = () => { try { localStorage.removeItem(CHAVE_PERFIL); } catch { /* ignora */ } router.replace("/"); };
     cli.auth.getSession().then(async ({ data }) => {
-      if (!data.session) return router.replace("/");
+      if (!data.session) return sair();
       const { data: p } = await cli.from("perfis").select("nome_completo,matricula,papel").eq("id", data.session.user.id).single();
-      if (!p) return router.replace("/");
-      setS({ userId: data.session.user.id, perfil: p as Perfil });
+      if (!p) return sair();
+      const novo: Sessao = { userId: data.session.user.id, perfil: p as Perfil };
+      setS((atual) => (atual && atual.userId === novo.userId && JSON.stringify(atual.perfil) === JSON.stringify(novo.perfil) ? atual : novo));
+      try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(novo)); } catch { /* ignora */ }
       cli.rpc("registrar_acesso");
     });
-    const { data: sub } = cli.auth.onAuthStateChange((_ev, ses) => { if (!ses) router.replace("/"); });
+    const { data: sub } = cli.auth.onAuthStateChange((_ev, ses) => { if (!ses) sair(); });
     return () => sub.subscription.unsubscribe();
   }, [router]);
 
-  if (!s) return <p className="wrap mute">Carregando…</p>;
+  if (!s) return <Esqueleto />;
   return (
     <SessaoCtx.Provider value={s}>
       <ConversasProvider userId={s.userId}><Casca>{children}</Casca></ConversasProvider>

@@ -91,7 +91,8 @@ pre.ex{margin:2px 0 10px;background:var(--card);border-radius:8px;padding:8px 10
 .app.fechada .side{border-right-color:transparent}
 .side-in{width:272px;height:100%;display:flex;flex-direction:column;padding:12px 10px 10px;gap:12px}
 .side-topo{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 8px}
-.marca{font:600 22px/1 var(--serif);letter-spacing:-.01em;color:var(--ink);text-decoration:none;padding:6px 8px;margin:-6px 0 -6px -8px;border-radius:8px}.marca:hover{background:var(--hover)}
+.marca{display:inline-flex;align-items:center;gap:10px;font:700 21px/1 var(--ui);letter-spacing:-.02em;color:var(--ink);text-decoration:none;padding:6px 8px;margin:-6px 0 -6px -8px;border-radius:8px}.marca:hover{background:var(--hover)}
+.logo-marca{flex:none}.logo-marca rect{fill:var(--ink)}.logo-marca path{fill:var(--bg)}
 .btn.novo{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border-color:var(--borda)}
 .navs{display:grid;gap:2px}
 .navs a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
@@ -126,19 +127,23 @@ pre.ex{margin:2px 0 10px;background:var(--card);border-radius:8px;padding:8px 10
 }
 /* tela inicial e conversa */
 .chat{width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;min-height:calc(100dvh - 52px - 80px)}
-.chat.vazio{justify-content:center;padding-bottom:6vh}
-.chat.vazio h1{font-size:clamp(30px,4.6vw,42px);margin-bottom:20px}
-.chat.vazio h1 span{display:block;color:var(--mute);font-weight:400}
-.comp{display:flex;align-items:flex-end;gap:10px;min-height:64px;background:var(--card);border:1px solid var(--borda);border-radius:28px;padding:10px 12px 10px 22px}
+.comp{display:flex;align-items:flex-end;gap:10px;min-height:56px;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:8px 8px 8px 18px}
 .comp:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 .comp textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;outline:none;padding:10px 0;font-size:17px;line-height:1.5;max-height:200px}
 .comp textarea::placeholder{color:var(--mute)}
-.enviar{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:var(--acc);color:var(--acc-on);flex:none}
+.enviar{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-on);flex:none}
 .enviar:disabled{background:var(--sel);color:var(--mute);cursor:default}
 .nota-mvp{font-size:14px;margin:6px 4px 0}
 .fio{flex:1;padding:4px 0 24px}
 .troca{margin-bottom:28px}
-.eu{margin:0 0 18px auto;max-width:80%;width:fit-content;background:var(--sel);border-radius:24px;padding:14px 22px;font-size:17px;overflow-wrap:anywhere}
+/* mensagens: avatar, nome e conteúdo, como no modelo de referência */
+.linha-msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;margin-bottom:18px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 14px/1 var(--ui)}
+.av-eu{background:#cdb4ea;color:#33224a}
+.av-ia{background:var(--ink)}.av-ia svg{width:16px;height:16px;fill:var(--bg)}
+.msg-corpo{min-width:0}
+.quem-rot{margin:2px 0 4px;font-size:13px;line-height:1.2;color:var(--mute)}
+.msg-texto{margin:0;font-size:17px;overflow-wrap:anywhere}
 .troca .trilha li{padding:12px 16px}
 .dock{position:sticky;bottom:0;padding:12px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 24px)}
 .chat .btn.pri{display:inline-block;text-decoration:none}
@@ -197,7 +202,7 @@ dialog.modal{max-height:calc(100dvh - 32px);overflow:auto}
 .wrap.largo{max-width:none}
 .split{display:flex;justify-content:center;gap:20px;align-items:flex-start}
 .split>.chat{flex:1 1 780px;max-width:780px;min-width:0;margin:0}
-.sugestoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.sugestoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px 44px}
 .resp .sub{font:600 18px/1.35 var(--ui)}
 .anim-bloco{min-width:0}
 :root{--painel-w:clamp(440px,40vw,640px)}
@@ -223,3 +228,6 @@ dialog.modal{max-height:calc(100dvh - 32px);overflow:auto}
 .entra{animation:entra .22s ease-out both}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.entra{animation:none}}
+
+/* esqueleto enquanto a sessão confirma: a casca do app, sem texto de espera */
+@media(max-width:900px){.app.esqueleto .side{display:none}}
