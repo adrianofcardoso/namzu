@@ -76,3 +76,6 @@ export function conversaDoConceito(cs: Conversa[], id: string): string | null {
   }
   return melhor?.id ?? null;
 }
+
+/** Assuntos que apareceram em alguma conversa. Serve para recuperar o histórico de estudo de conversas antigas. */
+export const topicosDe = (cs: Conversa[]): Set<string> => new Set(cs.flatMap((c) => c.msgs.flatMap((m) => ("c" in m.r ? [m.r.c] : []))));

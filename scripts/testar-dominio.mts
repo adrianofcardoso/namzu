@@ -13,7 +13,7 @@ import { enviarFeedback } from "../src/application/enviarFeedback";
 import { montarResposta, textoPlano, totalCaracteres } from "../src/domain/resposta";
 import { cronograma, MAX_MS, MIN_MS } from "../src/lib/ritmo";
 import { comecarConceito, decidir, proximoTopico, sugestoes } from "../src/domain/tutor";
-import { conversaDoConceito, migrarMensagem, type Mensagem, type Resp } from "../src/domain/conversas";
+import { conversaDoConceito, migrarMensagem, topicosDe, type Mensagem, type Resp } from "../src/domain/conversas";
 import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
 
 let n = 0;
@@ -206,5 +206,7 @@ await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", 
   ];
   assert.equal(conversaDoConceito(cs, "v_basico"), "b", "prefere onde o assunto foi introduzido");
   assert.equal(conversaDoConceito(cs, "m_basico"), null);
+  assert.deepEqual([...topicosDe(cs)], ["v_basico"], "histórico de estudo vem das conversas, sem repetir");
+  assert.equal(topicosDe([]).size, 0);
 });
 console.log(`${n} grupos de testes de domínio e casos de uso passaram`);
