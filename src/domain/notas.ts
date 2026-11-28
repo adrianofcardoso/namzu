@@ -1,10 +1,9 @@
 import type { Conceito } from "@/content";
 import { acharConceito } from "./busca";
+import { extrairTags, semCodigo } from "./markdown";
 
-export function extrairTags(texto: string): string[] {
-  const tags = (texto.match(/#[\p{L}\d_-]+/gu) ?? []).map((t) => t.slice(1).toLowerCase());
-  return [...new Set(tags)];
-}
+export { extrairTags };
+
 
 const regex = (c: Conceito) => new RegExp(c.aliases.split("~").join("|"), "i");
 
@@ -41,7 +40,7 @@ export function ligarNota(texto: string, conceitos: Conceito[], atual: string | 
   const ids = new Set<string>();
   if (atual && tags.length > 0) ids.add(atual);
   const naoEncontrados: string[] = [];
-  for (const w of texto.matchAll(/\[\[([^\]]+)\]\]/g)) {
+  for (const w of semCodigo(texto).matchAll(/\[\[([^\]]+)\]\]/g)) {
     const k = w[1].trim();
     if (!k) continue;
     const exato = conceitos.find((c) => c.nome.toLowerCase() === k.toLowerCase())?.id;
