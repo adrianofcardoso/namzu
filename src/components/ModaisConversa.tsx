@@ -12,7 +12,7 @@ export function ModaisConversa() {
         <>
           <p>“{tituloDe(alvo)}” será apagada deste navegador. Os exercícios resolvidos nela e o que ela trouxe para o seu grafo também somem, e você precisaria refazê-los. O registro de tentativas que o professor recebe não é apagado.</p>
           <div className="modal-acoes">
-            <button type="button" className="btn" onClick={fecharModal} autoFocus>Cancelar</button>
+            <button type="button" className="btn" onClick={fecharModal} data-autofoco="">Cancelar</button>
             <button type="button" className="btn perigo" onClick={() => { excluir(alvo.id); fecharModal(); }}>Excluir</button>
           </div>
         </>

@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useMemo, useReducer, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { IcEnviar, IcParar } from "@/components/Icones";
+import { flushSync } from "react-dom";
+import { EditorNota } from "@/components/EditorNota";
+import { IcCaneta, IcEnviar, IcParar } from "@/components/Icones";
+import { Modal } from "@/components/Modal";
 import { AvatarNamzu } from "@/components/Logo";
 import { PainelExercicios } from "@/components/PainelExercicios";
 import { Resposta } from "@/components/Resposta";
-import { SUGESTOES_INICIAIS, sugestoes } from "@/domain/tutor";
+import { SUGESTOES_INICIAIS, foco, sugestoes } from "@/domain/tutor";
 import { useConversas } from "@/lib/conversas";
 import { useSessao } from "@/lib/sessao";
 
@@ -30,6 +33,7 @@ export default function Inicio() {
   const [texto, setTexto] = useState("");
   const [anuncio, setAnuncio] = useState("");
   const [exAberto, setExAberto] = useState<string | null>(null);
+  const [notaAberta, setNotaAberta] = useState(false);
   const [, atualizar] = useReducer((x: number) => x + 1, 0);
   const campo = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
@@ -41,6 +45,8 @@ export default function Inicio() {
 
   const animando = ultima && msgs.some((m) => m.id === ultima) && !JA_ANIMADAS.has(ultima) ? ultima : null;
   const terminar = (id: string) => { JA_ANIMADAS.add(id); atualizar(); };
+  // O assunto em conversa agora: se a pessoa trocar de vetores para matrizes, as próximas notas já ligam a matrizes.
+  const assuntoAtual = useMemo(() => foco(msgs)?.c ?? null, [msgs]);
   const atalhos = useMemo(() => (pronto ? sugestoes(msgs, adquiridos) : []), [pronto, msgs, adquiridos]);
 
   // Acompanha o fim do texto enquanto ele cresce, a menos que a pessoa tenha rolado para cima.
@@ -80,12 +86,19 @@ export default function Inicio() {
   // Conversa nova ou trocada: o cursor já fica no campo.
   useEffect(() => { campo.current?.focus(); }, [ativa?.id, nonce]);
 
+  // A primeira mensagem tira a tela do centro para o chat. A View Transition faz o campo deslizar até embaixo e o resto
+  // aparecer em fusão, em vez de trocar de uma vez. Sem suporte, ou com "reduzir movimento", troca direto.
+  const comTransicao = (fn: () => void) => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (total === 0 && d.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(() => flushSync(fn));
+    else fn();
+  };
+
   function mandar(e?: FormEvent, t?: string) {
     e?.preventDefault();
     const q = (t ?? texto).trim();
     if (!q || !pronto) return;
-    enviar(q);
-    setTexto("");
+    comTransicao(() => { enviar(q); setTexto(""); });
     campo.current?.focus();
   }
   const teclar = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -96,7 +109,8 @@ export default function Inicio() {
   const composer = (
     <form className="comp" onSubmit={(e) => mandar(e)}>
       <textarea ref={campo} rows={1} value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={teclar} maxLength={300}
-        placeholder="Escreva uma mensagem…" aria-label="Escreva uma mensagem" />
+        placeholder={total === 0 ? "Ex.: quero aprender matrizes" : "Escreva uma mensagem…"} aria-label="Escreva uma mensagem" />
+      <button type="button" className="ibtn caneta" aria-label="Escrever uma nota" title="Escrever uma nota" onClick={() => setNotaAberta(true)}><IcCaneta /></button>
       {parar
         ? <button type="button" className="enviar" aria-label="Parar resposta" onClick={() => terminar(animando!)}><IcParar /></button>
         : <button className="enviar" aria-label="Enviar" disabled={!texto.trim() || !pronto}><IcEnviar /></button>}
@@ -105,39 +119,42 @@ export default function Inicio() {
 
   return (
     <div className="split">
-      <div className="chat">
-        <div className="fio" aria-label="Conversa">
-          {total === 0 && (
-            <article className="troca">
-              <Linha ia>
-                <div className="resp">
-                  <p>Olá, {nome}. Diga o que você quer aprender: <b>vetores</b> ou <b>matrizes</b>. Seu grafo cresce quando você resolve os exercícios de um assunto. Se faltar base, eu monto o caminho até ele.</p>
-                </div>
-              </Linha>
-              <div className="sugestoes" role="group" aria-label="Sugestões para começar">
-                {SUGESTOES_INICIAIS.map((s) => <button key={s} type="button" className="btn peq" disabled={!pronto} onClick={() => mandar(undefined, s)}>{s}</button>)}
+      <div className={`chat${total === 0 ? " vazio" : ""}`}>
+        {total === 0 ? (
+          <h1 className="hero">Olá, {nome}.<span>O que vamos estudar hoje?</span></h1>
+        ) : (
+          <div className="fio" aria-label="Conversa">
+            {msgs.map((m) => (
+              <article key={m.id} className={`troca${m.id === ultima ? " nova" : ""}`}>
+                <Linha><p className="msg-texto">{m.q}</p></Linha>
+                <Linha ia>
+                  <Resposta r={m.r} animar={m.id === animando} aoCrescer={seguir} aoAbrirExercicios={setExAberto} aoConcluir={(t) => { setAnuncio(t); terminar(m.id); }} />
+                </Linha>
+              </article>
+            ))}
+            {!animando && atalhos.length > 0 && (
+              <div className="sugestoes" role="group" aria-label="Próximos passos">
+                {atalhos.map((s) => <button key={s.rotulo} type="button" className="btn peq" onClick={() => enviar(s.q, s.r)}>{s.rotulo}</button>)}
               </div>
-            </article>
-          )}
-          {msgs.map((m) => (
-            <article key={m.id} className="troca">
-              <Linha><p className="msg-texto">{m.q}</p></Linha>
-              <Linha ia>
-                <Resposta r={m.r} animar={m.id === animando} aoCrescer={seguir} aoAbrirExercicios={setExAberto} aoConcluir={(t) => { setAnuncio(t); terminar(m.id); }} />
-              </Linha>
-            </article>
-          ))}
-          {total > 0 && !animando && atalhos.length > 0 && (
-            <div className="sugestoes" role="group" aria-label="Próximos passos">
-              {atalhos.map((s) => <button key={s.rotulo} type="button" className="btn peq" onClick={() => enviar(s.q, s.r)}>{s.rotulo}</button>)}
-            </div>
-          )}
-          <div ref={fim} className="fim" />
-        </div>
+            )}
+            <div ref={fim} className="fim" />
+          </div>
+        )}
         <p className="so-leitor" role="status" aria-live="polite">{anuncio}</p>
         <div className="dock">{composer}</div>
+        {total === 0 && (
+          <>
+            <div className="sugestoes centro" role="group" aria-label="Sugestões para começar">
+              {SUGESTOES_INICIAIS.map((s) => <button key={s} type="button" className="btn peq" disabled={!pronto} onClick={() => mandar(undefined, s)}>{s}</button>)}
+            </div>
+            <p className="mute nota-mvp centro-txt">Neste MVP: vetores e matrizes, do básico até somas, diagonais e transposta.</p>
+          </>
+        )}
       </div>
       {exAberto && <PainelExercicios key={exAberto} c={exAberto} aceitos={aceitos} onAceito={registrarAceito} onFechar={() => setExAberto(null)} />}
+      <Modal aberto={notaAberta} onFechar={() => setNotaAberta(false)} titulo="Nova nota" classe="modal-nota">
+        <EditorNota atual={assuntoAtual} autofoco />
+      </Modal>
     </div>
   );
 }
