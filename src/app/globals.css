@@ -231,3 +231,62 @@ dialog.modal{max-height:calc(100dvh - 32px);overflow:auto}
 
 /* esqueleto enquanto a sessão confirma: a casca do app, sem texto de espera */
 @media(max-width:900px){.app.esqueleto .side{display:none}}
+
+/* ================= tela inicial centralizada e transição para o chat ================= */
+.hero{font-size:clamp(30px,4.6vw,42px);text-align:center;margin:0 0 22px}
+.hero span{display:block;color:var(--mute);font-weight:400}
+.chat.vazio{justify-content:center;padding-bottom:8vh}
+.chat.vazio .dock{position:static;padding:0;background:none}
+.sugestoes.centro{justify-content:center;margin:14px 0 0}
+.centro-txt{text-align:center}
+.ibtn.caneta{flex:none}
+/* O campo desliza do centro até embaixo; o resto aparece em fusão. Sem suporte ao recurso, a troca é direta. */
+.dock{view-transition-name:composer}
+::view-transition-group(composer){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(composer){animation:none;opacity:0}
+::view-transition-new(composer){animation:none;opacity:1}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+.troca.nova .av{animation:avatar .34s ease-out .12s both}
+.troca.nova .msg-corpo{animation:entra .3s ease-out .08s both}
+@keyframes avatar{from{opacity:0;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  .troca.nova .av,.troca.nova .msg-corpo{animation:none}
+}
+
+/* ================= notas: editor no estilo Obsidian ================= */
+dialog.modal.modal-nota{width:min(720px,calc(100vw - 32px))}
+.editor-nota{display:grid;gap:12px}
+.nota-titulo{font:600 26px/1.2 var(--serif);border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 0;color:var(--ink);width:100%}
+.nota-cab{display:grid;gap:8px;margin:0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.nota-cab>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:baseline}
+.nota-cab dt{font:600 12px/1.4 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.nota-cab dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.pill.ref{border-color:var(--acc)}
+.pill.aviso{border-color:var(--warn);color:var(--bad)}
+.nota-corpo{min-height:240px;resize:vertical;border:1px solid var(--borda);border-radius:12px;background:var(--card);padding:12px 14px;font:16px/1.65 var(--ui);color:var(--ink)}
+.nota-pe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nota-pe .mute{flex:1;font-size:14px;min-width:120px}
+.nota-pe .btn{display:inline-flex;align-items:center;gap:6px}
+.nota-ajuda{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
+.nota-ajuda h3{margin:0 0 8px}
+.nota-ajuda dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0}
+.nota-ajuda dt{font-weight:600}.nota-ajuda dd{margin:0}
+.nota-ajuda code{background:var(--sel);padding:1px 6px;border-radius:6px;font-family:var(--mono);font-size:.92em}
+@media(max-width:600px){.nota-cab>div{grid-template-columns:1fr;gap:2px}.nota-ajuda dl{grid-template-columns:1fr}}
+
+/* ================= notas: árvore por tópico e assunto ================= */
+.notas-grid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:24px;align-items:start}
+.arvore h2{font-size:18px;margin:18px 0 4px}.arvore section:first-child h2{margin-top:0}
+.arvore h3{font:600 12px/1.3 var(--ui);color:var(--mute);margin:10px 0 4px;letter-spacing:.06em;text-transform:uppercase}
+.arvore ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.arvore li button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;border-radius:8px;padding:7px 10px}
+.arvore li button:hover{background:var(--hover)}
+.arvore li button[aria-current="true"]{background:var(--sel);font-weight:600}
+.nota-painel{min-width:0}
+.voltar-notas{display:none;margin-bottom:10px}
+@media(max-width:900px){
+  .notas-grid{grid-template-columns:minmax(0,1fr)}
+  .notas-grid.com-sel .arvore,.notas-grid:not(.com-sel) .nota-painel{display:none}
+  .voltar-notas{display:inline-flex}
+}

@@ -10,13 +10,13 @@ const COR: Record<EstadoConceito | "nota", string> = { adquirido: "var(--ok)", e
 const W = 640, H = 400;
 
 /** Grafo do aluno: só as aulas reveladas e as notas ligadas a elas. Layout calculado uma vez por mudança de estado. */
-export default function Grafo({ estados, notas = [], marcados, onAbrir }: { estados: Map<string, EstadoConceito>; notas?: NotaNo[]; /** Assuntos que já têm conversa: ganham um anel. */ marcados?: Set<string>; onAbrir: (id: string) => void }) {
+export default function Grafo({ estados, notas = [], marcados, preRequisitos = false, onAbrir }: { estados: Map<string, EstadoConceito>; notas?: NotaNo[]; /** Desenha também a ordem sugerida entre assuntos (pré-requisitos). Desligado: só ligações feitas por notas. */ preRequisitos?: boolean; /** Assuntos que já têm conversa: ganham um anel. */ marcados?: Set<string>; onAbrir: (id: string) => void }) {
   const { nos, ligs } = useMemo(() => {
     const nos: N[] = conceitos.filter((c) => estados.has(c.id)).map((c, i) => ({
       id: c.id, nome: c.nome, estado: estados.get(c.id)!, x: W / 2 + Math.cos(i * 2.4) * 90, y: H / 2 + Math.sin(i * 2.4) * 90,
     }));
     const ids = new Set(nos.map((n) => n.id));
-    const ligs: SimulationLinkDatum<N>[] = conceitos.flatMap((c) =>
+    const ligs: SimulationLinkDatum<N>[] = !preRequisitos ? [] : conceitos.flatMap((c) =>
       c.pre_requisitos.filter((p) => ids.has(p) && ids.has(c.id)).map((p) => ({ source: p, target: c.id })));
     notas.forEach((nt, i) => {
       const alvos = nt.conceitos.filter((c) => ids.has(c));
@@ -29,7 +29,7 @@ export default function Grafo({ estados, notas = [], marcados, onAbrir }: { esta
       .force("charge", forceManyBody().strength(-380)).force("center", forceCenter(W / 2, H / 2)).force("colisao", forceCollide(38)).stop();
     for (let i = 0; i < 300; i++) sim.tick();
     return { nos, ligs };
-  }, [estados, notas]);
+  }, [estados, notas, preRequisitos]);
   const px = (n: N) => Math.max(55, Math.min(W - 55, n.x ?? W / 2));
   const py = (n: N) => Math.max(30, Math.min(H - 40, n.y ?? H / 2));
   return (
