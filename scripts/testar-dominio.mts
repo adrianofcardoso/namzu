@@ -11,9 +11,11 @@ import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/a
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
 import { montarResposta, textoPlano, totalCaracteres } from "../src/domain/resposta";
+import { conceitos, exercicios } from "../src/content/index";
+import { calcularGrafo } from "../src/domain/grafo";
 import { cronograma, MAX_MS, MIN_MS } from "../src/lib/ritmo";
 import { comecarConceito, decidir, proximoTopico, sugestoes } from "../src/domain/tutor";
-import { conversaDoConceito, migrarMensagem, topicosDe, type Mensagem, type Resp } from "../src/domain/conversas";
+import { aceitosDe, registrarAceito, conversaDoConceito, migrarMensagem, topicosDe, type Mensagem, type Resp } from "../src/domain/conversas";
 import { adicionar, agrupar, criar as criarConversa, excluir as excluirConversa, MAX_CONVERSAS, tituloDe, titular } from "../src/domain/conversas";
 
 let n = 0;
@@ -195,6 +197,25 @@ await t("ritmo: cronograma monótono, mais lento que 120 cps e com teto", () => 
   assert.equal(longo.fim, MAX_MS);
   const curto = cronograma([{ tipo: "p", texto: "Abri os exercícios ao lado." }]);
   assert.ok(curto.fim >= MIN_MS, "respostas curtas não passam voando");
+});
+await t("progresso pertence à conversa: apagar a conversa apaga os exercícios e o grafo", () => {
+  const grafo = (cs: ReturnType<typeof criarConversa>) => calcularGrafo(conceitos, exercicios, aceitosDe(cs), topicosDe(cs));
+  let cs = criarConversa(criarConversa([], "a", 1), "b", 2);
+  cs = adicionar(cs, "a", msg("quero aprender vetores", { tipo: "intro", c: "v_basico" }), 3);
+  assert.equal(grafo(cs).get("v_basico"), "em_progresso", "estudado, mas sem exercícios");
+  cs = registrarAceito(registrarAceito(registrarAceito(cs, "a", "V1"), "a", "V9"), "a", "V1");
+  assert.deepEqual(cs.find((c) => c.id === "a")!.aceitos, ["V1", "V9"], "sem repetir");
+  assert.deepEqual([...aceitosDe(cs)].sort(), ["V1", "V9"]);
+  assert.equal(grafo(cs).get("v_basico"), "adquirido");
+  assert.ok(grafo(cs).has("m_basico"), "dominar vetores libera matrizes");
+  const sem = excluirConversa(cs, "a");
+  assert.equal(aceitosDe(sem).size, 0, "exercícios sumiram junto");
+  assert.equal(grafo(sem).get("v_basico"), "a_estudar");
+  assert.ok(!grafo(sem).has("m_basico"), "o grafo volta ao que era");
+  // o mesmo exercício resolvido em outra conversa continua valendo enquanto ela existir
+  const dupla = registrarAceito(registrarAceito(cs, "b", "V1"), "b", "V9");
+  assert.equal(grafo(excluirConversa(dupla, "a")).get("v_basico"), "adquirido");
+  assert.equal(registrarAceito(cs, "inexistente", "V2").flatMap((c) => c.aceitos ?? []).includes("V2"), false);
 });
 await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", () => {
   assert.deepEqual(migrarMensagem({ id: "1", q: "vetores", alvo: "v_basico", em: 5 }), { id: "1", q: "vetores", em: 5, r: { tipo: "intro", c: "v_basico" } });

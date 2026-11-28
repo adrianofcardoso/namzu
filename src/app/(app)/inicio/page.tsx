@@ -25,8 +25,8 @@ function Linha({ ia, children }: { ia?: boolean; children: ReactNode }) {
 
 export default function Inicio() {
   const { perfil } = useSessao();
-  const { ativa, ultima, nonce, enviar, adquiridos, progresso } = useConversas();
-  const { dados, estados, recarregar } = progresso;
+  const { ativa, ultima, nonce, enviar, adquiridos, progresso, registrarAceito } = useConversas();
+  const { aceitos, estados } = progresso;
   const [texto, setTexto] = useState("");
   const [anuncio, setAnuncio] = useState("");
   const [exAberto, setExAberto] = useState<string | null>(null);
@@ -137,7 +137,7 @@ export default function Inicio() {
         <p className="so-leitor" role="status" aria-live="polite">{anuncio}</p>
         <div className="dock">{composer}</div>
       </div>
-      {exAberto && <PainelExercicios key={exAberto} c={exAberto} aceitos={dados?.aceitos ?? new Set<string>()} onAceito={recarregar} onFechar={() => setExAberto(null)} />}
+      {exAberto && <PainelExercicios key={exAberto} c={exAberto} aceitos={aceitos} onAceito={registrarAceito} onFechar={() => setExAberto(null)} />}
     </div>
   );
 }

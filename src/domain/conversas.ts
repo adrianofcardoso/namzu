@@ -12,7 +12,8 @@ export type Resp =
   | { tipo: "fim"; c: string };
 /** Uma troca: o que a pessoa disse (q) e o que o namzu respondeu (r). */
 export type Mensagem = { id: string; q: string; em: number; r: Resp };
-export type Conversa = { id: string; titulo: string | null; criada: number; atualizada: number; msgs: Mensagem[] };
+/** aceitos: exercícios resolvidos (Submit aceito) dentro desta conversa. O progresso do aluno é a soma das conversas que existem: apagar uma conversa apaga o que foi resolvido nela. */
+export type Conversa = { id: string; titulo: string | null; criada: number; atualizada: number; msgs: Mensagem[]; aceitos?: string[] };
 export type Grupo = { rotulo: string; itens: Conversa[] };
 
 export const TITULO_PADRAO = "Nova conversa";
@@ -79,3 +80,10 @@ export function conversaDoConceito(cs: Conversa[], id: string): string | null {
 
 /** Assuntos que apareceram em alguma conversa. Serve para recuperar o histórico de estudo de conversas antigas. */
 export const topicosDe = (cs: Conversa[]): Set<string> => new Set(cs.flatMap((c) => c.msgs.flatMap((m) => ("c" in m.r ? [m.r.c] : []))));
+
+/** Exercícios resolvidos em qualquer conversa que ainda exista. */
+export const aceitosDe = (cs: Conversa[]): Set<string> => new Set(cs.flatMap((c) => c.aceitos ?? []));
+
+/** Marca um exercício como resolvido dentro de uma conversa (sem repetir). */
+export const registrarAceito = (cs: Conversa[], convId: string, exercicioId: string): Conversa[] =>
+  cs.map((c) => (c.id === convId && !(c.aceitos ?? []).includes(exercicioId) ? { ...c, aceitos: [...(c.aceitos ?? []), exercicioId] } : c));

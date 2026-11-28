@@ -10,7 +10,7 @@ export function ModaisConversa() {
     <Modal aberto={!!alvo} onFechar={fecharModal} titulo="Excluir conversa?">
       {alvo && (
         <>
-          <p>“{tituloDe(alvo)}” será apagada deste navegador. Seu grafo, seu progresso e os exercícios resolvidos não mudam.</p>
+          <p>“{tituloDe(alvo)}” será apagada deste navegador. Os exercícios resolvidos nela e o que ela trouxe para o seu grafo também somem, e você precisaria refazê-los. O registro de tentativas que o professor recebe não é apagado.</p>
           <div className="modal-acoes">
             <button type="button" className="btn" onClick={fecharModal} autoFocus>Cancelar</button>
             <button type="button" className="btn perigo" onClick={() => { excluir(alvo.id); fecharModal(); }}>Excluir</button>
