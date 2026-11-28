@@ -10,14 +10,14 @@ import { useConversas } from "@/lib/conversas";
 export default function GrafoPage() {
   const router = useRouter();
   const { conversas, iniciarConceito, progresso, topicos } = useConversas();
-  const { dados, estados } = progresso;
+  const { aceitos, estados } = progresso;
   const [notas, setNotas] = useState<NotaNo[]>([]);
   useEffect(() => {
     supabase().from("notas").select("id,titulo,conceitos").limit(100).then(({ data }) => setNotas((data ?? []) as NotaNo[]));
   }, []);
-  // Estudado no chat: guardado à parte das conversas, então apagar uma conversa não tira nada do grafo.
+  // Estudado nas conversas que existem: apagar uma conversa tira o assunto daqui.
   const marcados = useMemo(() => new Set(conceitos.filter((c) => topicos.has(c.id)).map((c) => c.id)), [topicos]);
-  if (!dados || !estados) return <p className="mute">Carregando seu progresso…</p>;
+  if (!estados) return <p className="mute">Carregando seu progresso…</p>;
 
   const abrir = (id: string) => { iniciarConceito(id); router.push("/inicio"); };
   const lista = [...estados.entries()].filter(([, e]) => e !== "adquirido");
@@ -25,10 +25,10 @@ export default function GrafoPage() {
   return (
     <>
       <h1>Seu grafo</h1>
-      <p className="mute">Cada ponto é um assunto. Clique para voltar à conversa em que ele foi explicado, ou para abrir uma nova. O grafo cresce quando você resolve todos os exercícios de um assunto. Apagar uma conversa não apaga o grafo nem os exercícios resolvidos.</p>
+      <p className="mute">Cada ponto é um assunto. Clique para voltar à conversa em que ele foi explicado, ou para abrir uma nova. O grafo cresce quando você resolve todos os exercícios de um assunto. O progresso pertence às conversas: ao apagar uma, somem também os exercícios resolvidos nela e o que ela trouxe para o grafo.</p>
       <div className="stats">
         <div className="stat"><small>Assuntos dominados</small><b>{adquiridos}</b></div>
-        <div className="stat"><small>Exercícios resolvidos</small><b>{dados.aceitos.size} / {exercicios.length}</b></div>
+        <div className="stat"><small>Exercícios resolvidos</small><b>{aceitos.size} / {exercicios.length}</b></div>
         <div className="stat"><small>Assuntos estudados</small><b>{marcados.size}</b></div>
       </div>
       <Grafo estados={estados} notas={notas} marcados={marcados} onAbrir={abrir} />
