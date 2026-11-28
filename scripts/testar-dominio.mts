@@ -6,6 +6,7 @@ import { filtrarOrdenar, formatarTempo, resumoGeral, type AlunoAdmin } from "../
 import { validarFeedback } from "../src/domain/feedback";
 import { validarCadastro } from "../src/domain/cadastro";
 import { atualizarDominio, PARAMS } from "../src/domain/bkt";
+import { continuarLista, exportarMd, formatar, importarMd, nomeDeArquivo, separarFrontmatter, transformarMarcacoes, validarArquivoMd } from "../src/domain/markdown";
 import { agruparNotas, extrairTags, ligarConceitos, ligarNota } from "../src/domain/notas";
 import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/application/registrarTentativa";
 import { registrarUso } from "../src/application/registrarUso";
@@ -241,6 +242,62 @@ await t("notas: agrupadas por tópico e assunto, na ordem do currículo", () => 
   assert.deepEqual(g[0].assuntos[0].notas.map((n) => n.id), ["2", "4"], "fica no primeiro assunto ligado");
   assert.deepEqual(g[1].assuntos[0].notas.map((n) => n.id), ["1"]);
   assert.equal(g[2].assuntos[0].id, null);
+});
+await t("markdown: #tag e [[ ]] só valem fora de código, e não confundem com títulos, links ou números", () => {
+  assert.deepEqual(extrairTags("# Título\n\n## Outro\n#tag1 e #Tag2"), ["tag1", "tag2"], "título com espaço não é tag; tag vale sem espaço");
+  assert.deepEqual(extrairTags("veja https://x.com/a#parte e item #1 e #12"), [], "âncora de link e número não são tags");
+  assert.deepEqual(extrairTags("`#nao` e\n```\n#tambem-nao\n```\n#sim"), ["sim"], "código não vale");
+  assert.deepEqual(extrairTags("- #lista\n> #citacao\nfim #a/b"), ["lista", "citacao", "a/b"]);
+  assert.deepEqual(ligarNota("`[[matrizes]]` e depois #x", conceitos, "v_basico").conceitos, ["v_basico"], "[[ ]] em código não liga");
+  assert.equal(transformarMarcacoes("ver [[Matrizes]] #ideia `#nao` [a](#ancora)"), "ver [Matrizes](wiki:Matrizes) [#ideia](tag:ideia) `#nao` [a](#ancora)");
+});
+await t("markdown: formatação por comando (negrito, itálico, listas, título) e desfazer repetindo", () => {
+  const f = (txt: string, a: number, b: number, ac: Parameters<typeof formatar>[3]) => formatar(txt, a, b, ac);
+  assert.deepEqual(f("um dois três", 3, 7, "negrito"), { texto: "um **dois** três", ini: 5, fim: 9 });
+  assert.equal(f("um **dois** três", 5, 9, "negrito").texto, "um dois três", "repetir desfaz");
+  assert.deepEqual(f("", 0, 0, "negrito"), { texto: "****", ini: 2, fim: 2 }, "sem seleção: marcadores com o cursor no meio");
+  assert.equal(f("a *b* c", 3, 4, "italico").texto, "a b c");
+  assert.equal(f("a **b** c", 4, 5, "italico").texto, "a ***b*** c", "itálico sobre negrito soma, não desfaz");
+  assert.equal(f("x", 0, 1, "codigo").texto, "`x`");
+  assert.equal(f("x", 0, 1, "tachado").texto, "~~x~~");
+  assert.equal(f("selecionado", 0, 11, "link").texto, "[selecionado](url)");
+  assert.equal(f("a\nb", 0, 3, "lista").texto, "- a\n- b");
+  assert.equal(f("- a\n- b", 0, 7, "lista").texto, "a\nb", "tirar a lista");
+  assert.equal(f("a\nb", 0, 3, "numerada").texto, "1. a\n2. b");
+  assert.equal(f("a", 0, 1, "tarefa").texto, "- [ ] a");
+  assert.equal(f("- a", 0, 3, "tarefa").texto, "- [ ] a", "lista vira tarefa");
+  assert.equal(f("a", 0, 1, "citacao").texto, "> a");
+  let tit = f("Título", 0, 6, "titulo"); assert.equal(tit.texto, "# Título");
+  tit = f(tit.texto, 0, tit.texto.length, "titulo"); assert.equal(tit.texto, "## Título");
+  tit = f(tit.texto, 0, tit.texto.length, "titulo"); tit = f(tit.texto, 0, tit.texto.length, "titulo"); assert.equal(tit.texto, "Título", "# ## ### e volta ao normal");
+  assert.equal(f("código", 0, 6, "bloco").texto, "```\ncódigo\n```\n");
+});
+await t("markdown: Enter continua listas e tarefas, e sai da lista quando o item está vazio", () => {
+  assert.deepEqual(continuarLista("- um", 4), { texto: "- um\n- ", ini: 7, fim: 7 });
+  assert.equal(continuarLista("1. um", 5)!.texto, "1. um\n2. ");
+  assert.equal(continuarLista("- [x] feito", 11)!.texto, "- [x] feito\n- [ ] ", "tarefa nova vem desmarcada");
+  assert.equal(continuarLista("> frase", 7)!.texto, "> frase\n> ");
+  assert.equal(continuarLista("  - recuado", 11)!.texto, "  - recuado\n  - ", "mantém o recuo");
+  assert.equal(continuarLista("- um\n- ", 7)!.texto, "- um\n", "item vazio sai da lista");
+  assert.equal(continuarLista("texto comum", 11), null);
+  assert.equal(continuarLista("- um dois", 5), null, "cursor no meio da linha: Enter normal");
+});
+await t("markdown: baixar e importar .md (frontmatter no formato do Obsidian)", () => {
+  const md = exportarMd({ titulo: "Índices: começo", criado_em: "2026-11-28T10:00:00.000Z", tags: ["indices", "ideia"], topicos: ["O que é um vetor"], corpo: "# Corpo\n\ntexto #indices  \n\n" });
+  assert.equal(md, '---\ntitle: "Índices: começo"\ncreated: 2026-11-28T10:00:00.000Z\ntags: [indices, ideia]\ntopics: [O que é um vetor]\n---\n\n# Corpo\n\ntexto #indices\n');
+  const volta = importarMd(md, "x.md");
+  assert.equal(volta.titulo, "Índices: começo", "título com dois-pontos sobrevive");
+  assert.equal(volta.corpo, "# Corpo\n\ntexto #indices\n\n#ideia\n", "só acrescenta a tag que faltava");
+  assert.deepEqual(separarFrontmatter("---\ntags:\n  - a\n  - b\nautor: 'Ana'\n---\ncorpo").meta, { tags: ["a", "b"], autor: "Ana" });
+  assert.deepEqual(separarFrontmatter("sem frontmatter"), { meta: {}, corpo: "sem frontmatter" });
+  assert.deepEqual(importarMd("# Meu título\n\ntexto", "arquivo.md"), { titulo: "Meu título", corpo: "texto" }, "usa o # da primeira linha");
+  assert.equal(importarMd("só texto", "Minha Nota.md").titulo, "Minha Nota", "senão, o nome do arquivo");
+  assert.equal(importarMd("---\ntags: #a, b c\n---\nx", "n.md").corpo, "x\n\n#a #b #c\n");
+  assert.equal(nomeDeArquivo('Aula 1/2: "vetores"?'), "Aula 1-2- -vetores--.md", "caracteres proibidos viram -");
+  assert.equal(nomeDeArquivo("   "), "nota.md");
+  assert.equal(validarArquivoMd("a.md", 100), null);
+  assert.ok(validarArquivoMd("a.pdf", 100));
+  assert.ok(validarArquivoMd("a.md", 300_000));
 });
 await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", () => {
   assert.deepEqual(migrarMensagem({ id: "1", q: "vetores", alvo: "v_basico", em: 5 }), { id: "1", q: "vetores", em: 5, r: { tipo: "intro", c: "v_basico" } });
