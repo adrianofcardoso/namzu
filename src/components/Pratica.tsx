@@ -54,6 +54,8 @@ export default function Pratica({ ex, conceito, jaAceito, onAceito }: { ex: Exer
     const falhou = v.casos.findIndex((c) => !c.ok);
     setAberto(falhou >= 0 ? falhou : null);
     const aceito = v.status === "AC";
+    // O progresso do aluno vale na hora; o envio ao professor, abaixo, pode demorar ou falhar sem afetá-lo.
+    if (modo === "submit" && aceito) onAceito();
     try {
       const r = await fetch("/api/tentativas", {
         method: "POST",
@@ -66,7 +68,6 @@ export default function Pratica({ ex, conceito, jaAceito, onAceito }: { ex: Exer
       if (!r.ok) setAviso("Não consegui salvar esta tentativa. Verifique a conexão e tente de novo.");
     } catch { setAviso("Sem conexão: esta tentativa não foi salva."); }
     setOcupado("");
-    if (modo === "submit" && aceito) onAceito();
   }
 
   async function passoAPasso(n: number, t: Exercicio["testes"][number]) {
