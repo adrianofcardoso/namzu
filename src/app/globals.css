@@ -290,3 +290,34 @@ dialog.modal.modal-nota{width:min(720px,calc(100vw - 32px))}
   .notas-grid.com-sel .arvore,.notas-grid:not(.com-sel) .nota-painel{display:none}
   .voltar-notas{display:inline-flex}
 }
+
+/* ================= notas em Markdown: leitor, barra e abas ================= */
+.md{line-height:1.7;overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--serif);line-height:1.25;margin:1.4em 0 .5em}
+.md h1{font-size:28px}.md h2{font-size:22px}.md h3{font-size:18px}.md h4{font-size:16px}
+.md p,.md ul,.md ol,.md blockquote,.md pre,.md table{margin:0 0 1em}
+.md ul,.md ol{padding-left:1.4em}
+.md ul.contains-task-list{list-style:none;padding-left:.2em}
+.md li input[type=checkbox]{margin-right:.5em}
+.md blockquote{border-left:3px solid var(--acc);margin-left:0;padding:.1em 0 .1em 1em;color:var(--mute)}
+.md code{font-family:var(--mono);font-size:.92em;background:var(--sel);padding:1px 6px;border-radius:6px}
+.md pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.md th{background:var(--card)}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+.md a{color:var(--acc)}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md-tag{display:inline-block;padding:0 8px;border:1px solid var(--line);border-radius:999px;font-size:.9em;background:var(--card)}
+.md-wiki{color:var(--acc);border-bottom:1px dashed var(--acc)}
+.nota-leitura{min-height:160px;padding:4px 2px}
+.md-barra{display:flex;flex-wrap:wrap;gap:4px}
+.md-btn{min-width:36px;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 14px/1 var(--ui);color:var(--ink)}
+.md-btn:hover{border-color:var(--acc)}
+.nota-pe .btn[disabled]{opacity:.5}
+.notas-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.notas-topo .btn{display:inline-flex;align-items:center;gap:8px}
+.editor-nota .ex-abas{margin-bottom:0}
