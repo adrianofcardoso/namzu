@@ -6,7 +6,7 @@ import { filtrarOrdenar, formatarTempo, resumoGeral, type AlunoAdmin } from "../
 import { validarFeedback } from "../src/domain/feedback";
 import { validarCadastro } from "../src/domain/cadastro";
 import { atualizarDominio, PARAMS } from "../src/domain/bkt";
-import { extrairTags, ligarConceitos } from "../src/domain/notas";
+import { agruparNotas, extrairTags, ligarConceitos, ligarNota } from "../src/domain/notas";
 import { registrarTentativa, type EstadoAluno, type TentativaIn } from "../src/application/registrarTentativa";
 import { registrarUso } from "../src/application/registrarUso";
 import { enviarFeedback } from "../src/application/enviarFeedback";
@@ -216,6 +216,31 @@ await t("progresso pertence à conversa: apagar a conversa apaga os exercícios 
   const dupla = registrarAceito(registrarAceito(cs, "b", "V1"), "b", "V9");
   assert.equal(grafo(excluirConversa(dupla, "a")).get("v_basico"), "adquirido");
   assert.equal(registrarAceito(cs, "inexistente", "V2").flatMap((c) => c.aceitos ?? []).includes("V2"), false);
+});
+await t("notas: #tag liga ao assunto da conversa, [[ ]] liga a outro, o resto não liga nada", () => {
+  // sem tag: guardada, mas sem ligação com o assunto da conversa
+  assert.deepEqual(ligarNota("só uma anotação sobre vetores", conceitos, "v_basico").conceitos, []);
+  // tag: liga ao assunto da conversa (e ele vem primeiro)
+  assert.deepEqual(ligarNota("índices começam em 0 #indices", conceitos, "v_basico").conceitos, ["v_basico"]);
+  // tag + [[assunto]]: a nota liga os dois assuntos
+  const dupla = ligarNota("parecido com [[matrizes]] #ideia", conceitos, "v_basico");
+  assert.deepEqual(dupla.conceitos, ["v_basico", "m_basico"]);
+  // [[ ]] sozinho liga só ao citado; nome exato também vale
+  assert.deepEqual(ligarNota("ver [[O que é uma matriz]]", conceitos, "v_basico").conceitos, ["m_basico"]);
+  // citação desconhecida é avisada, não inventada
+  assert.deepEqual(ligarNota("[[culinária]] #x", conceitos, "v_basico"), { conceitos: ["v_basico"], naoEncontrados: ["culinária"], tagSemAssunto: false });
+  // tag sem nenhum assunto em conversa
+  assert.equal(ligarNota("#x", conceitos, null).tagSemAssunto, true);
+  // menção solta ao termo não liga (diferente da regra antiga)
+  assert.deepEqual(ligarNota("falei de matrizes hoje", conceitos, null).conceitos, []);
+});
+await t("notas: agrupadas por tópico e assunto, na ordem do currículo", () => {
+  const notas = [{ id: "1", conceitos: ["m_basico"] }, { id: "2", conceitos: ["v_basico", "m_basico"] }, { id: "3", conceitos: [] }, { id: "4", conceitos: ["v_basico"] }];
+  const g = agruparNotas(notas, conceitos);
+  assert.deepEqual(g.map((x) => x.topico), [conceitos.find((c) => c.id === "v_basico")!.modulo, conceitos.find((c) => c.id === "m_basico")!.modulo, "Sem tópico"]);
+  assert.deepEqual(g[0].assuntos[0].notas.map((n) => n.id), ["2", "4"], "fica no primeiro assunto ligado");
+  assert.deepEqual(g[1].assuntos[0].notas.map((n) => n.id), ["1"]);
+  assert.equal(g[2].assuntos[0].id, null);
 });
 await t("conversas: migra mensagens antigas e acha a conversa de cada assunto", () => {
   assert.deepEqual(migrarMensagem({ id: "1", q: "vetores", alvo: "v_basico", em: 5 }), { id: "1", q: "vetores", em: 5, r: { tipo: "intro", c: "v_basico" } });
