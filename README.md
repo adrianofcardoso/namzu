@@ -1,4 +1,4 @@
-# namzu (MVP da turma)
+# namzu (MVP da turma).
 
 Tutor de programação por **prompt + aprendizado ativo**: o aluno digita o que quer aprender, o namzu monta o caminho, explica com
 animações (código, fluxograma, tabela de variáveis e memória, passo a passo) e o aluno pratica escrevendo código
